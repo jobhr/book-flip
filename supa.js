@@ -6,7 +6,7 @@
 if(window.top!==window.self){document.documentElement.style.display='none';try{window.top.location=window.self.location}catch(e){}return}  /* never inside someone else's frame */
 if(window.claude)return;
 /* a newer version online? load it, instead of running what the browser kept */
-const BUILD='638ee5154b';
+const BUILD='23202d11a7';
 fetch('version.txt',{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=v.trim();
   if(v&&v!==BUILD&&sessionStorage.getItem('bf-reload')!==v){sessionStorage.setItem('bf-reload',v);location.reload()}}).catch(()=>{});
 const URL_='https://klbkhuupwwfdnngjeiga.supabase.co',KEY='sb_publishable__aDLfhdsaedOquT5pLHZ8Q_FGn3cTug';
@@ -38,7 +38,7 @@ async function done(menu){const {data}=await sb.auth.getSession();user=data.sess
 async function nameSignIn(create){
   const menu=$('authMenu'),name=$('uName').value.trim().toLowerCase(),pw=$('uPass').value,msg=$('uMsg');msg.textContent='';
   if(!/^[a-z0-9][a-z0-9._-]{2,23}$/.test(name)){msg.textContent='Username: 3–24 letters, numbers, . _ -';return}
-  if(pw.length<8){msg.textContent='Password: at least 8 characters';return}
+  if(pw.length<6){msg.textContent='Password: at least 6 characters';return}
   $('uGo').disabled=true;
   try{
     if(create){const r=await fetch(URL_+'/functions/v1/account',{method:'POST',headers:{'Content-Type':'application/json',apikey:KEY},body:JSON.stringify({username:name,password:pw})});
@@ -75,7 +75,7 @@ addEventListener('DOMContentLoaded',()=>{
   const mail=document.createElement('span');mail.id='authMail';const out=document.createElement('button');out.type='button';out.className='L';out.id='authOut';out.textContent='Sign out';
   const g=document.createElement('div');g.id='gbtn';g.hidden=true;
   const f=document.createElement('form');f.id='uForm';f.hidden=true;f.autocomplete='on';
-  f.innerHTML='<span class="uOr">or with a username</span><input id="uName" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="Username" maxlength="24" required><input id="uPass" name="password" type="password" autocomplete="current-password" placeholder="Password" minlength="8" maxlength="72" required><span id="uMsg" role="status"></span><button id="uGo" class="L" type="submit">Sign in</button><button id="uNew" type="button">New here? Create an account</button>';
+  f.innerHTML='<span class="uOr">or with a username</span><input id="uName" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="Username" maxlength="24" required><input id="uPass" name="password" type="password" autocomplete="current-password" placeholder="Password" minlength="6" maxlength="72" required><span id="uMsg" role="status"></span><button id="uGo" class="L" type="submit">Sign in</button><button id="uNew" type="button">New here? Create an account</button>';
   menu.append(mail,g,f,out);document.body.append(menu);
   let create=false;
   const mode=c=>{create=c;$('uGo').textContent=c?'Create account':'Sign in';$('uNew').textContent=c?'I have an account':'New here? Create an account';$('uPass').autocomplete=c?'new-password':'current-password';$('uMsg').textContent=''};
