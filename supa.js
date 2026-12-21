@@ -6,7 +6,7 @@
 if(window.top!==window.self){document.documentElement.style.display='none';try{window.top.location=window.self.location}catch(e){}return}  /* never inside someone else's frame */
 if(window.claude)return;
 /* a newer version online? load it, instead of running what the browser kept */
-const BUILD='ff82c260f6';
+const BUILD='ee9b74e74c';
 fetch('version.txt',{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=v.trim();
   if(v&&v!==BUILD&&sessionStorage.getItem('bf-reload')!==v){sessionStorage.setItem('bf-reload',v);location.reload()}}).catch(()=>{});
 const URL_='https://klbkhuupwwfdnngjeiga.supabase.co',KEY='sb_publishable__aDLfhdsaedOquT5pLHZ8Q_FGn3cTug';
@@ -27,8 +27,26 @@ async function sign(ids){
 let user=null,pending=null;
 function paint(){
   window.__me=user?user.id:null;const a=$('auth');if(!a)return;
-  a.classList.toggle('in',!!user);a.title=user?(user.email||'Signed in'):'Sign in';a.setAttribute('aria-label',user?'Account':'Sign in');
+  a.classList.toggle('in',!!user);a.title=user?who(user):'Sign in';a.setAttribute('aria-label',user?'Account':'Sign in');
   
+}
+/* username accounts: no email is ever sent; the name maps to an internal address that is never mailed */
+const UDOM='users.book-flip.app';
+const who=u=>(u.user_metadata&&u.user_metadata.username)||(u.email||'').replace('@'+UDOM,'')||'Signed in';
+async function done(menu){const {data}=await sb.auth.getSession();user=data.session?data.session.user:null;paint();menu.hidden=true;
+  if(user){await refresh();const f=pending;pending=null;if(f)f()}}
+async function nameSignIn(create){
+  const menu=$('authMenu'),name=$('uName').value.trim().toLowerCase(),pw=$('uPass').value,msg=$('uMsg');msg.textContent='';
+  if(!/^[a-z0-9][a-z0-9._-]{2,23}$/.test(name)){msg.textContent='Username: 3–24 letters, numbers, . _ -';return}
+  if(pw.length<8){msg.textContent='Password: at least 8 characters';return}
+  $('uGo').disabled=true;
+  try{
+    if(create){const r=await fetch(URL_+'/functions/v1/account',{method:'POST',headers:{'Content-Type':'application/json',apikey:KEY},body:JSON.stringify({username:name,password:pw})});
+      const j=await r.json().catch(()=>({}));if(!r.ok){msg.textContent=j.error||'Could not create the account';return}}
+    const {error}=await sb.auth.signInWithPassword({email:name+'@'+UDOM,password:pw});
+    if(error){msg.textContent=/invalid/i.test(error.message)?'Wrong username or password':'Sign-in did not work';return}
+    $('uPass').value='';await done(menu);
+  }catch(e){msg.textContent='No connection'}finally{$('uGo').disabled=false}
 }
 /* Google's own button: the account screen then names jobhr.github.io, not the database address */
 const GID='354454728693-lbkvu63b38f6eqbgfgh7oi826nlvcrs5.apps.googleusercontent.com';
@@ -36,15 +54,14 @@ let gsi=null;
 function loadGsi(){return gsi||(gsi=new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.async=true;s.onload=ok;s.onerror=()=>{gsi=null;no()};document.head.append(s)}))}
 async function signIn(then){
   pending=then||null;const menu=$('authMenu');menu.hidden=false;$('authMail').textContent='Sign in to see and add books';
-  const box=$('gbtn');box.replaceChildren();box.hidden=false;$('authOut').hidden=true;
+  const box=$('gbtn');box.replaceChildren();box.hidden=false;$('authOut').hidden=true;$('uForm').hidden=false;$('uMsg').textContent='';
   try{await loadGsi()}catch(e){busy('Google sign-in could not load',4000);return}
   const raw=crypto.getRandomValues(new Uint8Array(24)).reduce((t,b)=>t+b.toString(16).padStart(2,'0'),'');
   const hash=[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(raw)))].map(b=>b.toString(16).padStart(2,'0')).join('');
   google.accounts.id.initialize({client_id:GID,nonce:hash,ux_mode:'popup',use_fedcm_for_button:true,
     callback:async r=>{const {error}=await sb.auth.signInWithIdToken({provider:'google',token:r.credential,nonce:raw});
       if(error){busy('Sign-in did not work',4000);return}
-      const {data}=await sb.auth.getSession();user=data.session?data.session.user:null;paint();menu.hidden=true;
-      if(user){await refresh();const f=pending;pending=null;if(f)f()}}});
+      await done(menu)}});
   google.accounts.id.renderButton(box,{type:'standard',theme:'outline',size:'medium',text:'signin_with',shape:'pill',logo_alignment:'left'});
 }
 sb.auth.onAuthStateChange((ev,s)=>{const was=user&&user.id;user=s?s.user:null;paint();
@@ -56,8 +73,16 @@ addEventListener('DOMContentLoaded',()=>{
   const b=document.createElement('button');b.id='auth';b.type='button';document.body.append(b);
   const menu=document.createElement('div');menu.id='authMenu';menu.className='chip';menu.hidden=true;
   const mail=document.createElement('span');mail.id='authMail';const out=document.createElement('button');out.type='button';out.className='L';out.id='authOut';out.textContent='Sign out';
-  const g=document.createElement('div');g.id='gbtn';g.hidden=true;menu.append(mail,g,out);document.body.append(menu);
-  b.onclick=e=>{e.stopPropagation();if(!menu.hidden){menu.hidden=true;return}if(user){$('gbtn').hidden=true;out.hidden=false;$('authMail').textContent=user.email||'';menu.hidden=false}else signIn()};
+  const g=document.createElement('div');g.id='gbtn';g.hidden=true;
+  const f=document.createElement('form');f.id='uForm';f.hidden=true;f.autocomplete='on';
+  f.innerHTML='<span class="uOr">or with a username</span><input id="uName" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="Username" maxlength="24" required><input id="uPass" name="password" type="password" autocomplete="current-password" placeholder="Password" minlength="8" maxlength="72" required><span id="uMsg" role="status"></span><button id="uGo" class="L" type="submit">Sign in</button><button id="uNew" type="button">New here? Create an account</button>';
+  menu.append(mail,g,f,out);document.body.append(menu);
+  let create=false;
+  const mode=c=>{create=c;$('uGo').textContent=c?'Create account':'Sign in';$('uNew').textContent=c?'I have an account':'New here? Create an account';$('uPass').autocomplete=c?'new-password':'current-password';$('uMsg').textContent=''};
+  $('uNew').onclick=e=>{e.stopPropagation();mode(!create)};
+  f.onsubmit=e=>{e.preventDefault();nameSignIn(create)};
+  f.addEventListener('click',e=>e.stopPropagation());
+  b.onclick=e=>{e.stopPropagation();if(!menu.hidden){menu.hidden=true;return}if(user){$('gbtn').hidden=true;$('uForm').hidden=true;out.hidden=false;$('authMail').textContent=who(user);menu.hidden=false}else signIn()};
   out.onclick=async()=>{menu.hidden=true;await sb.auth.signOut();signed.clear()};
   addEventListener('click',e=>{if(!menu.hidden&&!menu.contains(e.target))menu.hidden=true});
   if(tabs){

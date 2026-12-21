@@ -30,6 +30,12 @@ body.check{background:repeating-conic-gradient(#dcdcda 0 25%,#f4f4f2 0 50%) 0 0/
 @media (prefers-reduced-motion:reduce){#auth{animation:none}}
 #authMenu{position:fixed;right:14px;bottom:46px;z-index:7;display:flex;flex-direction:column;align-items:flex-end;gap:6px;padding:12px 14px;font-size:13px;max-width:260px}
 #authMenu[hidden],#gbtn[hidden],#authOut[hidden]{display:none}
+#uForm{display:flex;flex-direction:column;align-items:stretch;gap:6px;width:220px}#uForm[hidden]{display:none}
+#uForm .uOr{font-size:12px;opacity:.6;text-align:right;margin-top:4px}
+#uForm input{font:400 15px system-ui,sans-serif;padding:8px 10px;border-radius:8px;border:1px solid color-mix(in srgb,var(--ink) 25%,transparent);background:color-mix(in srgb,var(--bg,#fff) 80%,#fff);color:#0b0b0b}
+#uForm #uGo{align-self:flex-end;background:none;border:0;padding:4px 0;cursor:pointer;color:var(--ink);font-size:17px}
+#uForm #uNew{align-self:flex-end;background:none;border:0;padding:0;cursor:pointer;color:var(--mut);font:500 12px var(--ff);text-decoration:underline}
+#uMsg{font-size:12px;color:#e0281e;text-align:right}#uMsg:empty{display:none}
 /* Vektra is a narrow capital face: a little larger and wider spaced to stay readable */
 html body{letter-spacing:.01em}
 html *{font-weight:500!important}
@@ -219,7 +225,7 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
   <div class="end"><button type="button" class="L" id="dCancel">Cancel</button><button type="submit" class="L k">Save</button></div>
 </form></dialog>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js" integrity="sha384-rwykjmWNwVxboyFmvK9OXN0wj9hnMHA2aAHtits54DuACyCq0M2PrSNxhRb+hvXT" crossorigin="anonymous"></script>
-<script src="supa.js?v=a2953494"></script>
+<script src="supa.js?v=bad59af9"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" integrity="sha384-CI3ELBVUz9XQO+97x6nwMDPosPR5XvsxW2ua7N1Xeygeh1IxtgqtCkGfQY9WWdHu" crossorigin="anonymous"></script>
 <script>
 {
