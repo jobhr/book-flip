@@ -182,6 +182,33 @@ function aimStack(t){
   else{const vf=15*PI/180,hf=Math.atan(Math.tan(vf)*cam.aspect),d=stackR*1.08/Math.sin(Math.min(vf,hf));
     camT.l.copy(stackC);camT.p.set(stackC.x+Math.sin(yaw)*d*Math.cos(el),stackC.y+Math.sin(el)*d,stackC.z+Math.cos(yaw)*d*Math.cos(el))}
 }
+/* ---------- shelf: real 3D books standing spine out on a board, like a studio mockup.
+   Hover pulls a book a little, a click draws it out and turns its cover to you, a second click looks closely. ---------- */
+const shelfG=new T.Group();scene.add(shelfG);let shelf3d=[],shelfW=1,shelfH=1,shelfD=1,shelfPan=0,shelfHover=null;
+const boardMat=new T.MeshStandardMaterial({color:0xefe9e2,roughness:.85});
+function layoutShelf(){
+  for(const o of [...shelfG.children]){shelfG.remove(o);o.traverse(c=>{if(c.geometry)c.geometry.dispose()})}
+  const order=A.books.map((_,i)=>i).sort((a,b)=>(A.books[a].created||0)-(A.books[b].created||0));
+  shelf3d=[];let x=0;shelfH=.1;shelfD=.1;
+  for(const i of order){const b=buildBook(A.books[i]),s=b.userData.size;b.rotation.y=PI/2;b.userData.i=i;
+    b.userData.x=x+s[2]/2;x+=s[2]+.01;b.position.set(b.userData.x,s[1]/2,-s[0]/2);shelfG.add(b);shelf3d.push(b);shelfH=Math.max(shelfH,s[1]);shelfD=Math.max(shelfD,s[0])}
+  shelfW=Math.max(.1,x-.01);
+  const board=new T.Mesh(new T.BoxGeometry(shelfW+.6,.07,shelfD+.12),boardMat);board.position.set(shelfW/2,-.035,-shelfD/2+.04);board.castShadow=board.receiveShadow=true;shelfG.add(board);
+  shelfG.position.set(-shelfW/2,.07,0);shelfPan=0;A.dirty=true;
+}
+function aimShelf(){
+  const sel=A.sel!=null&&shelf3d.find(b=>b.userData.i===A.sel),vf=15*PI/180,hf=Math.atan(Math.tan(vf)*cam.aspect),wide=innerWidth>820;
+  if(sel){const p=sel.getWorldPosition(new T.Vector3()),s=sel.userData.size,d=Math.max(s[1]*1.45/Math.tan(vf),s[0]*1.6/Math.tan(hf));
+    camT.l.set(p.x-(wide?d*.12:0),p.y,p.z);camT.p.set(camT.l.x+Math.sin(SY)*d,p.y+d*.22,p.z+Math.cos(SY)*d);return}
+  const dFit=Math.max(shelfH*.78/Math.tan(vf),(shelfW/2+.25)/Math.tan(hf)),dMax=shelfH*1.9/Math.tan(vf),d=Math.min(dFit,dMax);
+  const half=Math.tan(hf)*d,lim=Math.max(0,shelfW/2+.25-half);shelfPan=Math.max(-lim,Math.min(lim,shelfPan));
+  const yaw=SY+(drag?0:Math.sin(performance.now()/6000)*.05);
+  camT.l.set(shelfPan,shelfH*.46,-shelfD*.3);camT.p.set(shelfPan+Math.sin(yaw)*d,shelfH*.46+d*.24,-shelfD*.3+Math.cos(yaw)*d)}
+const SY=-.38; /* a three-quarter view, so the shelf and the books show their depth */
+function animShelf(){
+  for(const b of shelf3d){const s=b.userData.size,sel=b.userData.i===A.sel,hov=b===shelfHover&&!sel;
+    const tz=-s[0]/2+(sel?s[0]*.95:hov?s[0]*.14:0),ty=s[1]/2+(hov?.025:0),tyaw=sel?.32:PI/2;
+    b.position.z+=(tz-b.position.z)*.22;b.position.y+=(ty-b.position.y)*.22;b.rotation.y+=(tyaw-b.rotation.y)*.16}}
 function frame3d(){
   const w=innerWidth,h=innerHeight,pr=Math.min(devicePixelRatio||1,2);
   if(cv.width!==Math.round(w*pr)||cv.height!==Math.round(h*pr)){R3.setPixelRatio(pr);R3.setSize(w,h,false)}
@@ -190,17 +217,19 @@ function frame3d(){
 let drag=null,last=0;
 function loop(t){
   requestAnimationFrame(loop);
-  if(document.body.dataset.mode!=='archive'||(A.view==='shelf'&&!A.inspect))return;
+  if(document.body.dataset.mode!=='archive')return;
   frame3d();const dt=Math.min(50,t-last||16);last=t;
   if(A.inspect){
-    ring.visible=stackG.visible=false;solo.visible=true;const b=A.inspect.obj,s=b.userData.size;
+    ring.visible=stackG.visible=shelfG.visible=false;solo.visible=true;const b=A.inspect.obj,s=b.userData.size;
     if(!drag){A.inspect.vel*=.94;A.inspect.rot+=A.inspect.vel;A.inspect.rot+=(A.inspect.target-A.inspect.rot)*(A.inspect.snap?.12:0)}
     b.rotation.y=A.inspect.rot;b.position.y=s[1]/2+.05*Math.sin(t/900);
     const wide=innerWidth>820,d=Math.max(s[1]*3.3,s[0]*4.4)/Math.min(1,cam.aspect*1.2);cam.position.set(wide?-s[0]*.6:0,s[1]*.6,d);camL.set(wide?-s[0]*.6:0,wide?s[1]*.5:s[1]*.2,0);cam.lookAt(camL);
+  }else if(A.view==='shelf'){
+    ring.visible=solo.visible=stackG.visible=false;shelfG.visible=true;animShelf();aimShelf();cam.position.lerp(camT.p,.1);camL.lerp(camT.l,.1);cam.lookAt(camL);
   }else if(A.view==='stack'){
-    ring.visible=solo.visible=false;stackG.visible=true;aimStack(t);cam.position.lerp(camT.p,.07);camL.lerp(camT.l,.07);cam.lookAt(camL);
+    ring.visible=solo.visible=shelfG.visible=false;stackG.visible=true;aimStack(t);cam.position.lerp(camT.p,.07);camL.lerp(camT.l,.07);cam.lookAt(camL);
   }else{
-    ring.visible=true;solo.visible=stackG.visible=false;
+    ring.visible=true;solo.visible=stackG.visible=shelfG.visible=false;
     if(A.sel==null&&!drag)spin+=spinV*dt/16;
     if(A.sel!=null){const a=books3d[A.sel].userData.a;let target=-a;while(target-spin>PI)target-=2*PI;while(target-spin<-PI)target+=2*PI;spin+=(target-spin)*.08}
     ring.rotation.y=spin;
@@ -219,12 +248,16 @@ cv.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,moved:0,t:pe
 cv.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x;drag.x=e.clientX;drag.moved+=Math.abs(dx);
   if(A.inspect){A.inspect.rot+=dx*.01;A.inspect.vel=dx*.01;A.inspect.snap=false}
   else if(A.view==='stack'){stackYaw=Math.max(-.9,Math.min(.9,stackYaw+dx*.004))}
+  else if(A.view==='shelf'){shelfPan-=dx*(shelfW+1)/innerWidth}
   else if(A.sel!=null){books3d[A.sel].userData.turn+=dx*.01}else spin+=dx*.004});
 cv.addEventListener('pointerup',e=>{const d=drag;drag=null;if(!d||d.moved>6)return;
   if(A.inspect){const o=hit(e,[A.inspect.obj]);if(!o)closeInspect();return}
+  if(A.view==='shelf'){const o=hit(e,shelf3d);if(!o)select(null);else if(o.userData.i===A.sel)openInspect(A.sel);else select(o.userData.i);return}
   if(A.view==='stack'){const o=hit(e,stack3d);if(!o)select(null);else if(o.userData.i===A.sel)openInspect(A.sel);else select(o.userData.i);return}
   const o=hit(e,books3d);if(o){const i=books3d.indexOf(o);select(i===A.sel?null:i)}else select(null)});
 cv.style.touchAction='none';
+cv.addEventListener('pointermove',e=>{if(drag||A.view!=='shelf'||A.inspect)return;const o=hit(e,shelf3d);shelfHover=o;cv.style.cursor=o?'pointer':'grab'});
+cv.addEventListener('pointerleave',()=>{shelfHover=null});
 
 /* ---------- details panel ---------- */
 function showInfo(r){
@@ -242,7 +275,7 @@ function openInspect(i){
   const r=A.books[i];solo.clear();const obj=buildBook(r);solo.add(obj);
   A.inspect={rec:r,obj,rot:-.5,vel:.02,target:0,snap:false};showInfo(r);$('arch').classList.add('inspecting');
 }
-function closeInspect(){A.inspect=null;solo.clear();showInfo(A.sel!=null&&A.view!=='shelf'?A.books[A.sel]:null);$('arch').classList.remove('inspecting');shelfWake()}
+function closeInspect(){A.inspect=null;solo.clear();showInfo(A.sel!=null?A.books[A.sel]:null);$('arch').classList.remove('inspecting');shelfWake()}
 $('aBack').onclick=()=>{if(!A.inspect&&A.view==='stack'&&A.sel!=null){openInspect(A.sel);Object.assign(A.inspect,{rot:0,vel:0})}const b=A.inspect||null;if(b){b.target=Math.round(b.rot/PI)*PI+PI;b.snap=true;b.vel=0}else if(A.sel!=null){const u=books3d[A.sel].userData;u.turn=u.turn>PI/2?0:PI}};
 $('aClose').onclick=()=>A.inspect?closeInspect():select(null);
 addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.dataset.mode==='archive'){A.inspect?closeInspect():select(null)}});
@@ -277,7 +310,7 @@ function renderList(){
   const L=$('alist');L.replaceChildren();
   A.books.forEach((r,i)=>{const b=document.createElement('button');b.className='row';b.style.background=r.color||'#ddd';b.style.color=ink(r.color||'#ddd');
     const t=document.createElement('span');t.textContent=r.title||'Untitled';const m=document.createElement('span');m.textContent=`${r.w_mm} × ${r.h_mm} mm`;
-    const by=document.createElement('small');by.textContent=[r.by?'by '+r.by:'',`${r.pages||'?'} pages`].filter(Boolean).join('  ·  ');b.append(t,m,by);b.onclick=()=>{if(A.view!=='shelf')select(i);else openInspect(i)};L.append(b)});
+    const by=document.createElement('small');by.textContent=[r.by?'by '+r.by:'',`${r.pages||'?'} pages`].filter(Boolean).join('  ·  ');b.append(t,m,by);b.onclick=()=>select(i);L.append(b)});
   markList();
 }
 function markList(){[...$('alist').children].forEach((b,i)=>b.classList.toggle('on',i===A.sel))}
@@ -286,25 +319,14 @@ $('aList').onclick=()=>{A.list=!A.list;$('alist').hidden=!A.list;$('aList').clas
 /* ---------- shelf: all spines stand in one row at once, like the Stripe Press shelf.
    Hover lifts a book a little, a click pulls it out into the close look. No physics, no waiting. ---------- */
 const sc=$('shelf2d');let shelfRun=false;
-const shelfRow=document.createElement('div');shelfRow.id='shelfRow';shelfRow.hidden=true;shelfRow.setAttribute('role','list');sc.after(shelfRow);
-function buildShelf(){
-  shelfRow.replaceChildren();if(!A.books.length){shelfRow.hidden=true;return}
-  const maxH=Math.max(...A.books.map(r=>r.h_mm),1),avail=Math.max(160,innerHeight-260),k=Math.min(avail/maxH,3.2);
-  const order=A.books.map((_,i)=>i).sort((a,b)=>(A.books[a].created||0)-(A.books[b].created||0));
-  const inner=document.createElement('div');inner.className='sr';
-  for(const i of order){const r=A.books[i],w=Math.max(8,thickMM(r)*k),h=r.h_mm*k,b=document.createElement('button');
-    b.type='button';b.className='sp';b.style.width=w+'px';b.style.height=h+'px';b.title=(r.title||'Untitled')+(r.by?' · '+r.by:'');b.setAttribute('aria-label',b.title);
-    const c=spineCanvas(r);c.style.width=w+'px';c.style.height=h+'px';b.append(c);
-    b.onclick=e=>{e.stopPropagation();openInspect(i)};inner.append(b)}
-  shelfRow.append(inner);shelfRow.hidden=false;shelfRun=true;
-}
+function buildShelf(){if(!shelf3d.length||shelf3d.length!==A.books.length)layoutShelf();shelfRun=true}
 function shelfWake(){}
 
 
 /* ---------- views ---------- */
 function setView(v){A.view=v;closeInspect();select(null);
   for(const k of['Ring','Stack','Shelf'])$('a'+k).classList.toggle('on',v===k.toLowerCase());
-  sc.hidden=true;$('arch').classList.toggle('shelf',v==='shelf');if(v==='shelf')buildShelf();else{shelfRun=false;shelfRow.hidden=true}
+  sc.hidden=true;$('arch').classList.toggle('shelf',v==='shelf');if(v==='shelf')buildShelf();else shelfRun=false
   if(v==='stack'){stackYaw=0;layoutStack()}}
 $('aRing').onclick=()=>setView('ring');$('aStack').onclick=()=>setView('stack');$('aShelf').onclick=()=>setView('shelf');
 function busy(m,ms){const b=$('busy');b.textContent=m;if(ms)setTimeout(()=>{if(b.textContent===m)b.textContent=''},ms)}
@@ -339,7 +361,7 @@ function samples(){return [];
 function setBooks(list,isSample){
   A.books=list;A.sample=isSample;$('asample').hidden=list.length>0;$('asample').textContent='No books yet. Open a PDF in Flip and add it to the archive.';
   for(const r of list)if(r.coverId&&!r._coverImg){const im=new Image();im.onload=()=>{if(r.finish==='cloth'&&isHard(r)){for(const k of[...texCache.keys()])if(k.startsWith(r.id+':cf'))texCache.delete(k);relayout()}};im.src= __blob(r.coverId);r._coverImg=im}
-  layoutRing();if(A.view==='stack')layoutStack();renderList();if(A.view==='shelf')buildShelf();select(null);
+  layoutRing();if(A.view==='stack')layoutStack();renderList();shelf3d=[];if(A.view==='shelf')layoutShelf();select(null);
 }
 async function startArchive(){
   A.loaded=true;setBooks(samples(),true);
@@ -425,6 +447,6 @@ $('aDel').onclick=async()=>{const r=current();if(!r||r._sample)return;const b=$(
   try{await A.db.collection('books').doc(r.id).delete();for(const id of[r.pdfId,...(r.pdfParts||[]),r.coverId,r.backId])if(id)A.assets.delete(id).catch(()=>{});
     A.inspect?closeInspect():select(null);busy('Removed',2000)}catch(err){busy('Could not remove',3000)}};
 
-addEventListener('resize',()=>{if(A.view==='shelf'&&document.body.dataset.mode==='archive')buildShelf()});
+
 window.__arch={A,setMode,setView,openInspect,select,saveImage,stack:()=>stack3d};
 }

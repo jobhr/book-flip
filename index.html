@@ -201,20 +201,7 @@ input[type=range]::-moz-range-thumb{width:11px;height:11px;border-radius:50%;bac
 body[data-mode=archive] #out,body[data-mode=archive] .acts,body[data-mode=archive] #bar{display:none}
 #arch canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 #ring3d{z-index:1}#shelf2d{z-index:1}
-#shelfRow{position:fixed;left:0;right:0;bottom:92px;z-index:1;overflow-x:auto;overflow-y:hidden;padding:60px 24px 34px;scrollbar-width:none}
-#shelfRow[hidden]{display:none}#shelfRow::-webkit-scrollbar{display:none}
-#shelfRow .sr{position:relative;display:flex;align-items:flex-end;gap:1px;width:max-content;margin:0 auto;padding:0 26px;perspective:1400px}
-/* the board: a top face in light and a front edge in shade, with the shadow it throws */
-#shelfRow .sr::before{content:'';position:absolute;left:0;right:0;bottom:-12px;height:12px;background:linear-gradient(#fff6,#0000 40%),color-mix(in srgb,var(--bg,#f3c9cf) 80%,#000);box-shadow:0 18px 24px -10px rgba(0,0,0,.35)}
-#shelfRow .sr::after{content:'';position:absolute;left:0;right:0;bottom:0;height:18px;background:linear-gradient(to top,rgba(0,0,0,.14),transparent);pointer-events:none}
-#shelfRow .sp{position:relative;flex:none;border:0;padding:0;background:none;cursor:pointer;transform-origin:50% 100%;transition:transform .14s cubic-bezier(.2,.8,.2,1);box-shadow:3px 0 6px -2px rgba(0,0,0,.35)}
-#shelfRow .sp canvas{position:static!important;display:block;inset:auto!important}
-/* a round spine catches light on one side */
-#shelfRow .sp::after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(0,0,0,.22),rgba(255,255,255,.16) 28%,rgba(255,255,255,0) 55%,rgba(0,0,0,.18))}
-#shelfRow .sp:hover,#shelfRow .sp:focus-visible{transform:translateY(-16px) rotateY(-14deg);outline:none;z-index:2}
-#shelfRow .sp:focus-visible{box-shadow:0 0 0 2px #e0281e}
-#arch.inspecting #shelfRow{visibility:hidden}
-#arch.shelf #ring3d{display:none}#arch.shelf.inspecting #ring3d{display:block;z-index:2;background:rgba(0,0,0,.28)}
+
 #asample{position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:3;padding:6px 12px;font-size:13px}
 #ainfo{position:fixed;left:14px;top:70px;width:300px;max-height:calc(100% - 160px);overflow:auto;z-index:4;padding:16px 18px;font-size:14px}
 #ainfo h2{font:500 26px/1.05 var(--ff);margin:0 0 6px;letter-spacing:-.01em}
@@ -270,7 +257,7 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
   <div class="end"><button type="button" class="L" id="dCancel">Cancel</button><button type="submit" class="L k">Save</button></div>
 </form></dialog>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js" integrity="sha384-rwykjmWNwVxboyFmvK9OXN0wj9hnMHA2aAHtits54DuACyCq0M2PrSNxhRb+hvXT" crossorigin="anonymous"></script>
-<script src="supa.js?v=b64c63e8"></script>
+<script src="supa.js?v=c45be0d7"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" integrity="sha384-CI3ELBVUz9XQO+97x6nwMDPosPR5XvsxW2ua7N1Xeygeh1IxtgqtCkGfQY9WWdHu" crossorigin="anonymous"></script>
 <script>
 {
@@ -1099,6 +1086,6 @@ addEventListener('resize',close);document.addEventListener('scroll',e=>{if(menu&
 .pmenu .pm-g{padding:6px 16px 2px 10px;font-size:11px;font-weight:600;opacity:.75}
 </style>
 
-<script src="archive.js?v=72d11c4c"></script>
+<script src="archive.js?v=ba29f1f1"></script>
 </body>
 </html>
