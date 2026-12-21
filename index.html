@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://accounts.google.com/gsi/client 'sha256-DzAGHnxffhzkzEzgyTLRQ9Lz3jG89p/nzBwuUTjJVvw=' 'sha256-g4mTQ320AbAwukiNOoMD0JkCRvgNd37X7d5Y4vpDFVU='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style https://use.typekit.net https://p.typekit.net; font-src https://fonts.gstatic.com https://use.typekit.net data:; img-src 'self' data: blob: https://klbkhuupwwfdnngjeiga.supabase.co; media-src blob:; connect-src 'self' blob: data: https://klbkhuupwwfdnngjeiga.supabase.co wss://klbkhuupwwfdnngjeiga.supabase.co https://accounts.google.com/gsi/; worker-src 'self' blob:; object-src 'none'; frame-src https://accounts.google.com/gsi/; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://accounts.google.com/gsi/client 'sha256-K9aQj9EfzYyG94FsZTk8jKSIPnm/8BfxcD+W3eim4vg=' 'sha256-g4mTQ320AbAwukiNOoMD0JkCRvgNd37X7d5Y4vpDFVU='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style https://use.typekit.net https://p.typekit.net; font-src https://fonts.gstatic.com https://use.typekit.net data:; img-src 'self' data: blob: https://klbkhuupwwfdnngjeiga.supabase.co; media-src blob:; connect-src 'self' blob: data: https://klbkhuupwwfdnngjeiga.supabase.co wss://klbkhuupwwfdnngjeiga.supabase.co https://accounts.google.com/gsi/; worker-src 'self' blob:; object-src 'none'; frame-src https://accounts.google.com/gsi/; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Book flip</title>
@@ -10,8 +10,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;900&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light;--ink:#0b0b0b;--mut:rgba(11,11,11,.55);--card:rgba(246,246,244,.9);--ff:vektra,Rubik,system-ui,sans-serif}
-:root.dark{--ink:#f4f4f2;--mut:rgba(244,244,242,.6)}
+:root{color-scheme:light;--ink:#0b0b0b;--mut:rgba(11,11,11,.66);--card:rgba(246,246,244,.9);--ff:vektra,Rubik,system-ui,sans-serif}
+:root.dark{--ink:#fbfbf9;--mut:rgba(251,251,249,.78)}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html,body{height:100%;margin:0;overflow:hidden}
@@ -159,7 +159,7 @@ input[type=range]::-moz-range-thumb{width:11px;height:11px;border-radius:50%;bac
 
 <style>
 #tabs{position:fixed;top:14px;left:14px;z-index:6;display:flex;gap:0 16px;padding:0 14px}
-#tabs button{font:500 15px/1 var(--ff);text-transform:uppercase;border:0;background:none;color:var(--ink);cursor:pointer;min-height:42px;padding:0 2px;opacity:.32}
+#tabs button{font:500 15px/1 var(--ff);text-transform:uppercase;border:0;background:none;color:var(--ink);cursor:pointer;min-height:42px;padding:0 2px;opacity:.55}
 #tabs button.on{opacity:1}#tabs button:hover{opacity:.7}#tabs button:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
 body[data-mode=archive] #out,body[data-mode=archive] .acts,body[data-mode=archive] #bar{display:none}
 #arch canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
@@ -176,7 +176,7 @@ body[data-mode=archive] #out,body[data-mode=archive] .acts,body[data-mode=archiv
 .aacts{position:fixed;left:0;right:0;bottom:14px;display:flex;justify-content:center;z-index:5;pointer-events:none}
 .aacts nav{pointer-events:auto;display:flex;gap:0 20px;padding:0 16px}
 @media(max-width:820px){#ainfo{top:auto;bottom:70px;left:14px;right:14px;width:auto;max-height:40vh}}
-dialog{--ink:#0b0b0b;--mut:rgba(11,11,11,.55);border:0;padding:0;width:min(460px,94vw);max-height:94vh;overflow:auto;background:#f6f6f4;color:var(--ink);box-shadow:0 30px 60px rgba(0,0,0,.35);font:15px/1.45 var(--ff)}
+dialog{--ink:#0b0b0b;--mut:rgba(11,11,11,.66);border:0;padding:0;width:min(460px,94vw);max-height:94vh;overflow:auto;background:#f6f6f4;color:var(--ink);box-shadow:0 30px 60px rgba(0,0,0,.35);font:15px/1.45 var(--ff)}
 dialog::backdrop{background:rgba(0,0,0,.5)}
 #dForm{padding:18px 22px;display:grid;gap:0}
 #dForm h2{font:500 26px/1 var(--ff);margin:0 0 2px}
@@ -219,7 +219,7 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
   <div class="end"><button type="button" class="L" id="dCancel">Cancel</button><button type="submit" class="L k">Save</button></div>
 </form></dialog>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js" integrity="sha384-rwykjmWNwVxboyFmvK9OXN0wj9hnMHA2aAHtits54DuACyCq0M2PrSNxhRb+hvXT" crossorigin="anonymous"></script>
-<script src="supa.js?v=a6657886"></script>
+<script src="supa.js?v=a2953494"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" integrity="sha384-CI3ELBVUz9XQO+97x6nwMDPosPR5XvsxW2ua7N1Xeygeh1IxtgqtCkGfQY9WWdHu" crossorigin="anonymous"></script>
 <script>
 {
@@ -230,7 +230,7 @@ const out=$('out'), octx=out.getContext('2d'), busy=$('busy');
 const PDFJS='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
 
 /* ---------- settings ---------- */
-const S={paper:'offset',weight:'115',bind:'staple',pages:'auto',look:'photo',light:'soft',bgc:'black',gcol:'#c9c4b8',fmt:'4:5',zoom:100,grain:45,turn:4,fps:10,pause:.5};
+const S={paper:'offset',weight:'115',bind:'staple',pages:'auto',look:'photo',light:'soft',bgc:'pink',gcol:'#c9c4b8',fmt:'4:5',zoom:100,grain:45,turn:4,fps:10,pause:.5};
 const KEYS=Object.keys(S);
 const FMT={'4:5':[1080,1350],'9:16':[1080,1920],'1:1':[1080,1080],'16:9':[1920,1080]};
 /* paper as it behaves in real life: caliper in micron per g/m2, opacity relative to uncoated offset */
@@ -247,7 +247,7 @@ const PAPER={
 const WEIGHT={'80':{g:80,show:.075,bend:1.5,wave:1.5},'115':{g:115,show:.045,bend:1,wave:1},'170':{g:170,show:.022,bend:.56,wave:.6},'250':{g:250,show:.007,bend:.31,wave:.35}};
 const BIND={staple:{g:.045,bulge:.016,ao:.5},glue:{g:.09,bulge:.034,ao:.62},swiss:{g:.06,bulge:.02,ao:.45},hard:{g:.1,bulge:.04,ao:.62}};
 const MM=1/210;
-try{const o=JSON.parse(localStorage.getItem('bookflip')||'{}');for(const k in S)if(k in o)S[k]=o[k];if(o.light==='scan'){S.look='scan';S.light='soft'}if(!['black','paper','pink','color','pad','clear'].includes(S.bgc))S.bgc='black';if(!(S.paper in PAPER))S.paper='offset';if(!(S.bind in BIND))S.bind='glue'}catch(e){}
+try{const o=JSON.parse(localStorage.getItem('bookflip')||'{}');for(const k in S)if(k in o&&k!=='bgc')S[k]=o[k];if(o.light==='scan'){S.look='scan';S.light='soft'}if(!['black','paper','pink','color','pad','clear'].includes(S.bgc))S.bgc='black';if(!(S.paper in PAPER))S.paper='offset';if(!(S.bind in BIND))S.bind='glue'}catch(e){}
 const BG={black:0x000000,paper:0xe6e6e3,pink:0xf3c9cf,color:0xc9c4b8,pad:0xffffff,clear:0};
 
 /* ---------- renderer & scene ---------- */
@@ -385,11 +385,50 @@ function sheetMM(j){
 /* size in scene units, spine edge stays at x=0; hardcover boards stand 3 mm over the block */
 function dims(j){
   const m=sheetMM(j),e=S.bind==='hard'&&(j===0||j===L-1)?3:0;
-  return{w:(m.w+e)/blockMM.w*W,h:(m.h+2*e)/blockMM.h*H};
+  return{w:(m.w+e)/blockMM.w*W,h:(m.h+2*e)/blockMM.h*H,v:!!vellum(j),j};
 }
+/* tracing paper never lies flat: it cockles and floats up to about a millimetre over the page */
+const cockle=(u,v,j)=>{const a=j*1.7;return .0032*Math.min(1,u*3)*(.45+.3*Math.sin(u*9.1+a)*Math.sin(v*7.3+a*1.3)+.25*Math.sin(u*23+v*17+a*2.1))};
 const vellum=j=>{let p=ADV.on&&ADV.paper[j];if(p in VOLD)p=VOLD[p];return p&&p in VELLUM?p:null};
 
-const paperMat=side=>new T.MeshPhysicalMaterial({color:0xffffff,vertexColors:true,side,metalness:0,roughness:.9,bumpMap:bumpTex,bumpScale:.003,envMapIntensity:.5});
+/* Tracing paper, after McGuire & Mara's phenomenological transparency: what lies behind the sheet is
+   seen through it blurred by the gap (in contact it stays sharp, lifted it turns to fog), filtered by the
+   sheet's colour, and mixed with the light the sheet itself scatters back. The mass is cloudy, not even. */
+const VU={tP0:{value:null},tP1:{value:null},tP2:{value:null},tP3:{value:null},tP4:{value:null},tP5:{value:null},tDepth:{value:null},
+  vRes:{value:new T.Vector2(1,1)},vNear:{value:.05},vFar:{value:40},vFocal:{value:1000},vUnitMM:{value:250}};
+const VFRAG=`
+#ifdef VELLUM
+uniform sampler2D tP0,tP1,tP2,tP3,tP4,tP5,tDepth;uniform vec2 vRes;uniform float vNear,vFar,vFocal,vUnitMM,vT,vR0,vAsp;uniform vec3 vTint;
+float vZ(float d,float n,float f){return (n*f)/((f-n)*d-f);}
+float vh(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(vh(i),vh(i+vec2(1,0)),f.x),mix(vh(i+vec2(0,1)),vh(i+1.),f.x),f.y);}
+vec4 vLv(int i,vec2 u){if(i<=0)return texture2D(tP0,u);if(i==1)return texture2D(tP1,u);if(i==2)return texture2D(tP2,u);if(i==3)return texture2D(tP3,u);if(i==4)return texture2D(tP4,u);return texture2D(tP5,u);}
+vec4 vBlur(vec2 u,float r){float l=clamp(log2(1.+r/.75),0.,5.);int a=int(floor(l));return mix(vLv(a,u),vLv(a+1,u),fract(l));}
+#endif
+`;
+const VOUT=`
+#ifdef VELLUM
+{ vec2 suv=gl_FragCoord.xy/vRes;
+  float zF=vZ(gl_FragCoord.z,vNear,vFar),zB=vZ(texture2D(tDepth,suv).x,vNear,vFar);
+  float gap=max(0.,zF-zB)*vUnitMM;
+  vec2 q=vUv*vec2(1.,vAsp);
+  float form=vn(q*14.)*.55+vn(q*41.)*.3+vn(q*120.)*.15;
+  vec2 eb=min(vUv,1.-vUv)*vec2(1.,vAsp);float edge=smoothstep(0.,.005,min(eb.x,eb.y));
+  float Tt=clamp(vT*(.8+.4*form)*mix(.55,1.,edge),0.,.95);
+  float rpx=(vR0+gap*.9)/vUnitMM*vFocal/max(-zF,.001);
+  vec4 bh=vBlur(suv,rpx);
+  vec3 tx=mapTexelToLinear(texture2D(map,vUv)).rgb;
+  vec3 ink=clamp(tx/max(vTint,vec3(.02)),0.,1.);
+  vec3 filt=pow(vTint/max(max(vTint.r,vTint.g),max(vTint.b,.001)),vec3(1.6));
+  gl_FragColor=vec4(outgoingLight*(1.-Tt)+bh.rgb*ink*filt*Tt,(1.-Tt)+Tt*bh.a); }
+#else
+gl_FragColor=vec4(outgoingLight,diffuseColor.a);
+#endif`;
+const paperMat=side=>{const m=new T.MeshPhysicalMaterial({color:0xffffff,vertexColors:true,side,metalness:0,roughness:.9,bumpMap:bumpTex,bumpScale:.003,envMapIntensity:.5});
+  m.userData.vu={vT:{value:.5},vR0:{value:.4},vAsp:{value:1},vTint:{value:new T.Vector3(1,1,1)}};
+  m.onBeforeCompile=sh=>{Object.assign(sh.uniforms,VU,m.userData.vu);
+    sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\n'+VFRAG).replace('gl_FragColor = vec4( outgoingLight, diffuseColor.a );',VOUT)};
+  return m};
 const mL=new T.Mesh(sheet(true),paperMat(T.DoubleSide)), mR=new T.Mesh(sheet(false),paperMat(T.DoubleSide));
 const under=[0,1,2,3].map(i=>new T.Mesh(sheet(i<2),paperMat(T.DoubleSide)));
 const leaf=new T.Mesh(sheet(false),[paperMat(T.FrontSide),paperMat(T.BackSide)]);
@@ -418,7 +457,7 @@ function fillSheet(g,fn){
 function setStatic(m,side,t,zSeed,xySeed,closed,drop,d){
   const B=BIND[S.bind],k=skew(xySeed);
   fillSheet(m.geometry,(ix,v,o)=>{const u=U[ix];
-    o[0]=side*u*(d.w+k.dx);o[1]=(v-.5)*d.h+u*(k.dy+k.rot*d.w*side);o[2]=height(Math.min(1,u*d.w/W),v,t,zSeed,closed)-drop;
+    o[0]=side*u*(d.w+k.dx);o[1]=(v-.5)*d.h+u*(k.dy+k.rot*d.w*side);o[2]=height(Math.min(1,u*d.w/W),v,t,zSeed,closed)-drop+(d.v&&!closed?cockle(u,v,d.j):0);
     o[3]=closed?1-.05*ex(1-u,.02):1-B.ao*ex(u,.04)-.1*ex(u,.16)});
 }
 function setLeaf(th,tl,tr,curl,twist,seed,d){
@@ -490,10 +529,13 @@ function alphaTex(i,flip){
 }
 /* put sheet j's page i on a mesh, opaque or as tracing paper */
 function dress(mesh,mat,j,i,flip){
-  setMap(mat,tex(i,flip));const v=i>=0&&!!vellum(j);
-  const a=v?alphaTex(i,flip):null;if(mat.alphaMap!==a){const re=!mat.alphaMap!==!a;mat.alphaMap=a;if(re)mat.needsUpdate=true}
-  if(mat.transparent!==v){mat.transparent=v;mat.needsUpdate=true}
-  mat.depthWrite=!v;mesh.castShadow=!v;
+  setMap(mat,tex(i,flip));const v=i>=0&&!!vellum(j),pp=v&&ppOK();mesh.userData.v=pp;
+  const a=v&&!pp?alphaTex(i,flip):null;if(mat.alphaMap!==a){const re=!mat.alphaMap!==!a;mat.alphaMap=a;if(re)mat.needsUpdate=true}
+  const tr=v&&!pp;if(mat.transparent!==tr){mat.transparent=tr;mat.needsUpdate=true}
+  if(('VELLUM' in mat.defines)!==pp){if(pp)mat.defines.VELLUM='';else delete mat.defines.VELLUM;mat.needsUpdate=true}
+  if(pp){const P=VELLUM[vellum(j)],u=mat.userData.vu,c=new T.Color(P.t).convertSRGBToLinear(),d=dims(j);
+    u.vT.value=1-vAlpha(P);u.vR0.value=.15+.004*P.g;u.vTint.value.set(c.r,c.g,c.b);u.vAsp.value=d.h/d.w}
+  mat.depthWrite=!tr;mesh.castShadow=!v;
   const sh=v&&VELLUM[vellum(j)].sheen;mat.roughness=sh?.42:.9;mat.envMapIntensity=sh?1.1:.5;
 }
 const ANI=R.capabilities.getMaxAnisotropy();
@@ -559,9 +601,55 @@ function freeOffset(pr){
 }
 function sizeOut(){const pr=Math.min(devicePixelRatio||1,1.5);out.width=Math.round(innerWidth*pr);out.height=Math.round(innerHeight*pr);draw()}
 addEventListener('resize',sizeOut);
+/* ---------- compositing for tracing paper ----------
+   1 the scene without tracing sheets, into a linear buffer, plus its depth
+   2 per tracing sheet, far to near: a blur pyramid of what is already there, then the sheet on top
+   3 tone map to the screen */
+let PP=null;
+function ppOK(){
+  if(PP)return PP.ok;PP={ok:false};
+  try{if(!R.capabilities.isWebGL2||!R.extensions.get('EXT_color_buffer_float'))return false;
+    const o={type:T.HalfFloatType,format:T.RGBAFormat,minFilter:T.LinearFilter,magFilter:T.LinearFilter,depthBuffer:false,stencilBuffer:false};
+    PP.acc=new T.WebGLMultisampleRenderTarget(4,4,{type:T.HalfFloatType,format:T.RGBAFormat,stencilBuffer:false});PP.acc.samples=4;
+    PP.dep=new T.WebGLRenderTarget(4,4,{stencilBuffer:false});PP.dep.depthTexture=new T.DepthTexture(4,4);PP.dep.depthTexture.type=T.UnsignedIntType;
+    PP.snap=new T.WebGLRenderTarget(4,4,o);PP.lv=[0,1,2,3,4].map(()=>[new T.WebGLRenderTarget(4,4,o),new T.WebGLRenderTarget(4,4,o)]);
+    const vs='varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}';
+    PP.blur=new T.ShaderMaterial({uniforms:{src:{value:null},dir:{value:new T.Vector2()}},vertexShader:vs,depthTest:false,depthWrite:false,toneMapped:false,
+      fragmentShader:'uniform sampler2D src;uniform vec2 dir;varying vec2 vUv;void main(){vec2 a=dir*1.3846153846,b=dir*3.2307692308;gl_FragColor=texture2D(src,vUv)*.2270270270+(texture2D(src,vUv+a)+texture2D(src,vUv-a))*.3162162162+(texture2D(src,vUv+b)+texture2D(src,vUv-b))*.0702702703;}'});
+    PP.raw=new T.ShaderMaterial({uniforms:{src:{value:null}},vertexShader:vs,depthTest:false,depthWrite:false,toneMapped:false,fragmentShader:'uniform sampler2D src;varying vec2 vUv;void main(){gl_FragColor=texture2D(src,vUv);}'});
+    PP.copy=new T.ShaderMaterial({uniforms:{src:{value:null}},vertexShader:vs,depthTest:false,depthWrite:false,
+      fragmentShader:'uniform sampler2D src;varying vec2 vUv;void main(){gl_FragColor=texture2D(src,vUv);\n#include <tonemapping_fragment>\n#include <encodings_fragment>\n}'});
+    PP.quad=new T.Mesh(new T.PlaneGeometry(2,2),PP.blur);PP.quad.frustumCulled=false;PP.qs=new T.Scene();PP.qs.add(PP.quad);PP.qc=new T.OrthographicCamera(-1,1,1,-1,0,1);
+    hemi.layers.enable(2);key.layers.enable(2);
+    PP.ok=true}catch(e){console.warn('tracing paper falls back to plain alpha',e);PP.ok=false}
+  return PP.ok}
+function pass(mat,src,dst,dx,dy){PP.quad.material=mat;mat.uniforms.src.value=src;if(dx!==undefined)mat.uniforms.dir.value.set(dx,dy);R.setRenderTarget(dst);R.render(PP.qs,PP.qc)}
+function pyramid(w,h){pass(PP.raw,PP.acc.texture,PP.snap);let src=PP.snap.texture;
+  PP.lv.forEach(([a,b],k)=>{const lw=Math.max(1,w>>(k+1)),lh=Math.max(1,h>>(k+1));
+    pass(PP.blur,src,b,1/lw,0);pass(PP.blur,b.texture,a,0,1/lh);src=a.texture})}
+function renderScene(){
+  const vs=[mL,mR,leaf,...under].filter(m=>m.visible&&m.userData.v);
+  if(!vs.length||!ppOK()){R.render(scene,cam);return}
+  const sz=R.getDrawingBufferSize(new T.Vector2()),w=sz.x,h=sz.y;
+  if(PP.acc.width!==w||PP.acc.height!==h){PP.acc.setSize(w,h);PP.dep.setSize(w,h);PP.snap.setSize(w,h);PP.lv.forEach(([a,b],k)=>{const lw=Math.max(1,w>>(k+1)),lh=Math.max(1,h>>(k+1));a.setSize(lw,lh);b.setSize(lw,lh)})}
+  const tm=R.toneMapping,ac=R.autoClear,cc=R.getClearColor(new T.Color()),ca=R.getClearAlpha();R.toneMapping=T.NoToneMapping;
+  vs.forEach(m=>m.layers.set(1));
+  R.setRenderTarget(PP.dep);R.render(scene,cam);
+  const su=R.shadowMap.autoUpdate;R.shadowMap.autoUpdate=false;
+  R.setRenderTarget(PP.acc);R.render(scene,cam);
+  Object.assign(VU,{});VU.tP0.value=PP.snap.texture;PP.lv.forEach(([a],k)=>VU['tP'+(k+1)].value=a.texture);VU.tDepth.value=PP.dep.depthTexture;
+  VU.vRes.value.set(w,h);VU.vNear.value=cam.near;VU.vFar.value=cam.far;VU.vFocal.value=.5*h/Math.tan(cam.fov*PI/360);VU.vUnitMM.value=blockMM.w/W;
+  const cp=new T.Vector3(),wp=new T.Vector3();cam.getWorldPosition(cp);
+  const dist=m=>{m.geometry.boundingSphere||m.geometry.computeBoundingSphere();return wp.copy(m.geometry.boundingSphere.center).applyMatrix4(m.matrixWorld).distanceTo(cp)};
+  vs.sort((a,b)=>dist(b)-dist(a));
+  cam.layers.set(2);R.autoClear=false;
+  for(const m of vs){pyramid(w,h);m.layers.set(2);R.setRenderTarget(PP.acc);R.render(scene,cam);m.layers.set(1)}
+  cam.layers.set(0);R.autoClear=ac;R.shadowMap.autoUpdate=su;vs.forEach(m=>m.layers.set(0));
+  R.toneMapping=tm;R.setRenderTarget(null);R.setClearColor(cc,ca);R.clear();pass(PP.copy,PP.acc.texture,null);
+}
 function renderTo(c,x,ss,ox,oy,margin){
   R.setSize(c.width*ss,c.height*ss,false);frameCam(c.width*ss,c.height*ss,ox*ss,oy*ss,margin);
-  R.render(scene,cam);composite(x,c.width,c.height);
+  renderScene();composite(x,c.width,c.height);
 }
 
 /* ---------- one "photo": the camera is hand-held, never perfectly square ---------- */
@@ -895,12 +983,12 @@ addEventListener('resize',close);document.addEventListener('scroll',e=>{if(menu&
 })();
 </script>
 <style>
-.pmenu{position:fixed;z-index:2147483000;background:#f6bfd4;color:#e0281e;border-radius:12px;padding:6px;overflow:auto;font:500 17px/1.2 var(--ff,system-ui);letter-spacing:.01em;box-shadow:0 12px 40px rgba(0,0,0,.35);-webkit-user-select:none;user-select:none}
-.pmenu .pm-o{padding:8px 14px;border-radius:8px;cursor:pointer;white-space:nowrap}
-.pmenu .pm-o:hover,.pmenu .pm-o.hi{background:#efa6c3}
-.pmenu .pm-o[aria-selected=true]{background:#e0281e;color:#f6bfd4}
-.pmenu .pm-o[aria-disabled]{opacity:.45;cursor:default}
-.pmenu .pm-g{padding:12px 14px 4px;font-size:13px;color:#e0281e;opacity:.7}
+.pmenu{position:fixed;z-index:2147483000;background:#f6bfd4;color:#e0281e;border-radius:7px;padding:5px;overflow:auto;font:400 13px/1.25 -apple-system,BlinkMacSystemFont,"Helvetica Neue",system-ui,sans-serif;letter-spacing:0;box-shadow:0 0 0 .5px rgba(0,0,0,.18),0 8px 28px rgba(0,0,0,.28);-webkit-user-select:none;user-select:none}
+.pmenu .pm-o{position:relative;padding:3px 16px 3px 22px;border-radius:4px;cursor:default;white-space:nowrap}
+.pmenu .pm-o[aria-selected=true]::before{content:'\2713';position:absolute;left:7px}
+.pmenu .pm-o:hover,.pmenu .pm-o.hi{background:#e0281e;color:#f6bfd4}
+.pmenu .pm-o[aria-disabled]{opacity:.45}
+.pmenu .pm-g{padding:6px 16px 2px 10px;font-size:11px;font-weight:600;opacity:.75}
 </style>
 
 <script src="archive.js?v=3c3adaef"></script>
