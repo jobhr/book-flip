@@ -30,7 +30,7 @@ function scaled(src,maxH){const k=Math.min(1,maxH/src.height),c=document.createE
 
 /* ---------- generated surfaces ---------- */
 function spineCanvas(r){
-  const tmm=thickMM(r),H=1400,W=Math.max(6,Math.round(H*tmm/r.h_mm)),c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+  const tmm=thickMM(r),H=Math.max(1400,Math.min(8192,Math.ceil(26*r.h_mm/tmm))),W=Math.max(6,Math.round(H*tmm/r.h_mm)),c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
   const col=r.spineColor||(r.finish==='cloth'?r.cloth||r.color:r.color)||'#ddd',up=r.spineDir==='up';
   if(r.cover==='swiss'){ /* open spine: folded signatures, glue, thread */
     x.fillStyle='#efece4';x.fillRect(0,0,W,H);const sig=Math.max(3,Math.round(W/9));
@@ -41,7 +41,7 @@ function spineCanvas(r){
   x.fillStyle=col;x.fillRect(0,0,W,H);
   if(r.finish==='cloth'){x.globalAlpha=.3;x.fillStyle=x.createPattern(clothPattern(),'repeat');x.fillRect(0,0,W,H);x.globalAlpha=1}
   if(r.cover==='staple'){x.fillStyle='rgba(0,0,0,.18)';x.fillRect(W/2-.5,0,1,H);
-    for(const y of[.27,.73]){x.fillStyle='#b9bbbe';x.fillRect(Math.max(0,W/2-2),H*y-36,Math.min(4,W),72)}return c}
+    for(const y of[.27,.73]){x.fillStyle='#b9bbbe';x.fillRect(Math.max(0,W/2-2),H*(y-.026),Math.min(4,W),H*.052)}return c}
   if(W>=16){x.save();if(up){x.translate(W/2,H*.955);x.rotate(-PI/2)}else{x.translate(W/2,H*.045);x.rotate(PI/2)}x.fillStyle=ink(col);const fs=Math.min(W*.5,64);
     x.font=`900 ${fs}px Rubik,Helvetica,Arial,sans-serif`;x.textBaseline='middle';x.fillText(esc(r.spine!=null&&r.spine!==''?r.spine:r.title).toUpperCase().slice(0,80),0,0);
     if(r.credit&&W>=26){x.font=`500 ${fs*.62}px Rubik,Helvetica,Arial,sans-serif`;const tw=x.measureText(esc(r.credit)).width;x.fillText(esc(r.credit).slice(0,40),H*.91-tw,0)}
@@ -72,7 +72,7 @@ function plainCover(r,label){const c=document.createElement('canvas');c.width=40
   x.fillStyle=r.finish==='cloth'?r.cloth||r.color:r.color||'#ddd';x.fillRect(0,0,c.width,c.height);
   if(r.finish==='cloth'){x.globalAlpha=.28;x.fillStyle=x.createPattern(clothPattern(),'repeat');x.fillRect(0,0,c.width,c.height);x.globalAlpha=1;x.fillStyle=r.cloth||r.color}
   if(label){x.fillStyle=ink(x.fillStyle);x.font=`900 26px Rubik,Helvetica,sans-serif`;x.fillText(esc(r.title).toUpperCase().slice(0,22),28,52)}return c}
-function coverSrc(r,back){const id=back?r.backId:r.coverId;if(id)return__blob(id);const c=back?r._back:r._cover;return c||plainCover(r,!back)}
+function coverSrc(r,back){const id=back?r.backId:r.coverId;if(id)return __blob(id);const c=back?r._back:r._cover;return c||plainCover(r,!back)}
 function mat(r,map,kind){
   const fin=r.finish||'matte';
   if(kind==='paper')return new T.MeshStandardMaterial({map,roughness:r.edge?.8:.95,color:r.edge?new T.Color(r.edge).lerp(new T.Color(1,1,1),.08):0xf3f0e8});
@@ -364,7 +364,7 @@ function samples(){return [];
 /* ---------- storage ---------- */
 function setBooks(list,isSample){
   A.books=list;A.sample=isSample;$('asample').hidden=list.length>0;$('asample').textContent='No books yet. Open a PDF in Flip and add it to the archive.';
-  for(const r of list)if(r.coverId&&!r._coverImg){const im=new Image();im.onload=()=>{if(r.finish==='cloth'&&isHard(r)){for(const k of[...texCache.keys()])if(k.startsWith(r.id+':cf'))texCache.delete(k);relayout()}};im.src=__blob(r.coverId);r._coverImg=im}
+  for(const r of list)if(r.coverId&&!r._coverImg){const im=new Image();im.onload=()=>{if(r.finish==='cloth'&&isHard(r)){for(const k of[...texCache.keys()])if(k.startsWith(r.id+':cf'))texCache.delete(k);relayout()}};im.src= __blob(r.coverId);r._coverImg=im}
   layoutRing();if(A.view==='stack')layoutStack();renderList();if(A.view==='shelf')buildShelf();select(null);
 }
 async function startArchive(){
@@ -393,7 +393,7 @@ async function uploadPdf(file){
   return ids;
 }
 async function fetchPdf(r){const ids=r.pdfParts||(r.pdfId?[r.pdfId]:[]),parts=[];
-  for(let i=0;i<ids.length;i++){if(ids.length>1)busy(`Opening ${r.title}, part ${i+1} of ${ids.length}`);parts.push(await (await fetch(__blob(ids[i]))).blob())}
+  for(let i=0;i<ids.length;i++){if(ids.length>1)busy(`Opening ${r.title}, part ${i+1} of ${ids.length}`);parts.push(await (await fetch( __blob(ids[i]))).blob())}
   return new File(parts,(r.title||'book')+'.pdf',{type:'application/pdf'})}
 
 /* ---------- add / edit dialog ---------- */
@@ -414,13 +414,17 @@ let previewBase={};
 function preview(){
   const r={...previewBase,title:$('dTitle').value||'Untitled',credit:$('dCredit').value,cover:$('dCover').value,finish:$('dFinish').value,cloth:$('dCloth').value,
     spine:$('dSpine').value,spineDir:$('dDir').value,spineColor:$('dSpineAuto').checked?'':$('dSpineCol').value};
-  /* the spine lying flat, as on a stack: true proportions */
-  const sp=spineCanvas(r),pc=$('dPrev'),x=pc.getContext('2d'),L=pc.width=300,t=Math.max(5,sp.width*L/sp.height);pc.height=Math.max(30,Math.ceil(t)+10);
-  x.clearRect(0,0,L,pc.height);x.save();x.translate(0,(pc.height+t)/2);x.rotate(-PI/2);x.drawImage(sp,0,0,t,L);x.restore();
+  /* the spine lying flat; thin spines are shown close up, cropped to where the text starts */
+  const sp=spineCanvas(r),pc=$('dPrev'),x=pc.getContext('2d'),L=300,T=36,z=Math.max(L/sp.height,T/sp.width);
+  const t=sp.width*z,len=Math.min(sp.height,L/z),H_=sp.height,from=r.spineDir==='up'?Math.max(0,Math.min(H_-len,H_*.955-len*.96)):Math.max(0,Math.min(H_-len,H_*.045-len*.04));
+  pc.width=L;pc.height=Math.ceil(t)+8;x.clearRect(0,0,L,pc.height);x.save();x.translate(0,(pc.height+t)/2);x.rotate(-PI/2);
+  x.drawImage(sp,0,from,sp.width,len,0,0,t,len*z);x.restore();
+  if(len<sp.height){const up=r.spineDir==='up',x0=up?0:L-40,g=x.createLinearGradient(up?40:L-40,0,up?0:L,0);g.addColorStop(0,'rgba(246,246,244,0)');g.addColorStop(1,'#f6f6f4');x.fillStyle=g;x.fillRect(x0,0,40,pc.height)}
   $('dSpineCol').disabled=$('dSpineAuto').checked;
 }
 ['dTitle','dCredit','dSpine','dDir','dSpineAuto','dSpineCol','dCover','dFinish','dCloth'].forEach(id=>$(id).addEventListener('input',preview));
-function clothRow(){$('dClothRow').hidden=$('dFinish').value!=='cloth';$('dHardRow').hidden=!isHard({cover:$('dCover').value});$('dEdge').disabled=!$('dEdgeOn').checked;$('dRib').disabled=!$('dRibOn').checked}
+function clothRow(){$('dClothRow').hidden=$('dFinish').value!=='cloth';
+  const st=$('dCover').value==='staple';for(const id of['dSpine','dDir','dSpineAuto','dPrev'])$(id).closest('.fl').hidden=st;$('dHardRow').hidden=!isHard({cover:$('dCover').value});$('dEdge').disabled=!$('dEdgeOn').checked;$('dRib').disabled=!$('dRibOn').checked}
 ['dCover','dEdgeOn','dRibOn'].forEach(id=>$(id).addEventListener('change',clothRow));
 $('dFinish').onchange=clothRow;
 $('add').onclick=e=>{e.stopPropagation();if(BF.cur.sample&&!BF.cur.file){busy('Open a PDF first',2500);return}openDialog(null)};
