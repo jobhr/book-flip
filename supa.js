@@ -6,7 +6,7 @@
 if(window.top!==window.self){document.documentElement.style.display='none';try{window.top.location=window.self.location}catch(e){}return}  /* never inside someone else's frame */
 if(window.claude)return;
 /* a newer version online? load it, instead of running what the browser kept */
-const BUILD='23202d11a7';
+const BUILD='1cd1e786ab';
 fetch('version.txt',{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=v.trim();
   if(v&&v!==BUILD&&sessionStorage.getItem('bf-reload')!==v){sessionStorage.setItem('bf-reload',v);location.reload()}}).catch(()=>{});
 const URL_='https://klbkhuupwwfdnngjeiga.supabase.co',KEY='sb_publishable__aDLfhdsaedOquT5pLHZ8Q_FGn3cTug';
@@ -62,7 +62,7 @@ async function signIn(then){
     callback:async r=>{const {error}=await sb.auth.signInWithIdToken({provider:'google',token:r.credential,nonce:raw});
       if(error){busy('Sign-in did not work',4000);return}
       await done(menu)}});
-  google.accounts.id.renderButton(box,{type:'standard',theme:'outline',size:'medium',text:'signin_with',shape:'pill',logo_alignment:'left'});
+  google.accounts.id.renderButton(box,{type:'standard',theme:'outline',size:'small',text:'signin_with',shape:'pill',logo_alignment:'left'});
 }
 sb.auth.onAuthStateChange((ev,s)=>{const was=user&&user.id;user=s?s.user:null;paint();
   if((user&&user.id)!==was){refresh();if(!user&&document.body.dataset.mode==='archive')document.querySelector('#tabs button[data-m=flip]')?.click()}});
@@ -73,10 +73,10 @@ addEventListener('DOMContentLoaded',()=>{
   const b=document.createElement('button');b.id='auth';b.type='button';document.body.append(b);
   const menu=document.createElement('div');menu.id='authMenu';menu.className='chip';menu.hidden=true;
   const mail=document.createElement('span');mail.id='authMail';const out=document.createElement('button');out.type='button';out.className='L';out.id='authOut';out.textContent='Sign out';
-  const g=document.createElement('div');g.id='gbtn';g.hidden=true;
+  const g=document.createElement('div');g.id='gbtn';g.hidden=true;g.dataset.or='or';
   const f=document.createElement('form');f.id='uForm';f.hidden=true;f.autocomplete='on';
-  f.innerHTML='<span class="uOr">or with a username</span><input id="uName" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="Username" maxlength="24" required><input id="uPass" name="password" type="password" autocomplete="current-password" placeholder="Password" minlength="6" maxlength="72" required><span id="uMsg" role="status"></span><button id="uGo" class="L" type="submit">Sign in</button><button id="uNew" type="button">New here? Create an account</button>';
-  menu.append(mail,g,f,out);document.body.append(menu);
+  f.innerHTML='<input id="uName" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="Username" maxlength="24" required><input id="uPass" name="password" type="password" autocomplete="current-password" placeholder="Password" minlength="6" maxlength="72" required><span id="uMsg" role="status"></span><button id="uGo" class="L" type="submit">Sign in</button><button id="uNew" type="button">New here? Create an account</button>';
+  menu.append(mail,f,g,out);document.body.append(menu);
   let create=false;
   const mode=c=>{create=c;$('uGo').textContent=c?'Create account':'Sign in';$('uNew').textContent=c?'I have an account':'New here? Create an account';$('uPass').autocomplete=c?'new-password':'current-password';$('uMsg').textContent=''};
   $('uNew').onclick=e=>{e.stopPropagation();mode(!create)};

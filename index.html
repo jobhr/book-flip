@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://accounts.google.com/gsi/client 'sha256-K9aQj9EfzYyG94FsZTk8jKSIPnm/8BfxcD+W3eim4vg=' 'sha256-g4mTQ320AbAwukiNOoMD0JkCRvgNd37X7d5Y4vpDFVU='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style https://use.typekit.net https://p.typekit.net; font-src https://fonts.gstatic.com https://use.typekit.net data:; img-src 'self' data: blob: https://klbkhuupwwfdnngjeiga.supabase.co; media-src blob:; connect-src 'self' blob: data: https://klbkhuupwwfdnngjeiga.supabase.co wss://klbkhuupwwfdnngjeiga.supabase.co https://accounts.google.com/gsi/; worker-src 'self' blob:; object-src 'none'; frame-src https://accounts.google.com/gsi/; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://accounts.google.com/gsi/client 'sha256-YwQwBQEGI3JJbOwwL66VufkE8wpMRyBh03aZmMrcNg4=' 'sha256-g4mTQ320AbAwukiNOoMD0JkCRvgNd37X7d5Y4vpDFVU='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style https://use.typekit.net https://p.typekit.net; font-src https://fonts.gstatic.com https://use.typekit.net data:; img-src 'self' data: blob: https://klbkhuupwwfdnngjeiga.supabase.co; media-src blob:; connect-src 'self' blob: data: https://klbkhuupwwfdnngjeiga.supabase.co wss://klbkhuupwwfdnngjeiga.supabase.co https://accounts.google.com/gsi/; worker-src 'self' blob:; object-src 'none'; frame-src https://accounts.google.com/gsi/; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Book flip</title>
@@ -21,19 +21,20 @@ body.check{background:repeating-conic-gradient(#dcdcda 0 25%,#f4f4f2 0 50%) 0 0/
 </style>
 <link rel="stylesheet" href="https://use.typekit.net/kbb0okg.css">
 <style>
-#auth{position:fixed;right:16px;bottom:16px;z-index:7;width:20px;height:20px;border:0;padding:0;border-radius:50%;cursor:pointer;
+#auth{position:fixed;right:16px;bottom:16px;z-index:7;width:28px;height:28px;border:0;padding:0;border-radius:50%;cursor:pointer;
  background:radial-gradient(circle at 42% 38%,#fff 0,#fff 28%,rgba(255,255,255,.6) 52%,rgba(255,255,255,0) 72%);
  box-shadow:0 0 14px rgba(255,255,255,.35),0 0 0 .5px rgba(0,0,0,.08);animation:vib 2.6s ease-in-out infinite}
 #auth::before{content:'';position:absolute;inset:-12px}
 #auth.in{box-shadow:0 0 20px rgba(255,255,255,.6),0 0 0 .5px rgba(0,0,0,.08)}
 @keyframes vib{0%,100%{transform:translate(0,0) scale(1)}20%{transform:translate(.7px,-.5px) scale(1.05)}40%{transform:translate(-.6px,.5px) scale(.96)}60%{transform:translate(.5px,.7px) scale(1.04)}80%{transform:translate(-.7px,-.4px) scale(.97)}}
 @media (prefers-reduced-motion:reduce){#auth{animation:none}}
-#authMenu{position:fixed;right:14px;bottom:46px;z-index:7;display:flex;flex-direction:column;align-items:flex-end;gap:6px;padding:12px 14px;font-size:13px;max-width:260px}
+#authMenu{position:fixed;right:14px;bottom:54px;z-index:7;display:flex;flex-direction:column;align-items:flex-end;gap:6px;padding:12px 14px;font-size:13px;max-width:260px}
 #authMenu[hidden],#gbtn[hidden],#authOut[hidden]{display:none}
 html #authMenu{background:var(--bg,#f3c9cf);border-radius:14px;padding:14px 16px;box-shadow:0 10px 36px rgba(0,0,0,.22),0 0 0 .5px rgba(0,0,0,.12)}
 #uForm{display:flex;flex-direction:column;align-items:stretch;gap:6px;width:220px}#uForm[hidden]{display:none}
-#uForm .uOr{font-size:12px;opacity:.6;text-align:right;margin-top:4px}
-#uForm input{font:400 15px system-ui,sans-serif;padding:8px 10px;border-radius:8px;border:1px solid color-mix(in srgb,var(--ink) 25%,transparent);background:color-mix(in srgb,var(--bg,#fff) 80%,#fff);color:#0b0b0b}
+#gbtn{display:flex;flex-direction:column;align-items:flex-end;gap:4px;margin-top:6px}#gbtn::before{content:attr(data-or);font-size:12px;color:#e0281e;opacity:.7}
+#uForm input{font:400 15px system-ui,sans-serif;padding:8px 10px;border-radius:8px;border:1px solid color-mix(in srgb,var(--ink) 25%,transparent);background:color-mix(in srgb,var(--bg,#fff) 80%,#fff);color:#e0281e;caret-color:#e0281e}
+#uForm input::placeholder{color:#e0281e;opacity:.55}
 #uForm #uGo{align-self:flex-end;background:none;border:0;padding:4px 0;cursor:pointer;color:var(--ink);font-size:17px}
 #uForm #uNew{align-self:flex-end;background:none;border:0;padding:0;cursor:pointer;color:var(--mut);font:500 12px var(--ff);text-decoration:underline}
 #uMsg{font-size:12px;color:#e0281e;text-align:right}#uMsg:empty{display:none}
@@ -52,7 +53,7 @@ html .row select{font-size:17px;color:var(--ink)}
 html .row output{font-size:13px;color:var(--mut)}
 html #name,html #busy,html #authMenu{font-size:13px}
 
-html .panel{width:340px}
+@media (min-width:821px){html .panel{width:340px}}
 html dialog{font-size:17px}
 html dialog h2,html dialog h3{font-size:28px}
 @media (min-width:821px){html .acts{right:368px}html #bar{top:96px;bottom:auto;transform:none;max-height:calc(100% - 184px)}}#authMail{opacity:.6;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:230px}
@@ -117,6 +118,7 @@ body[data-mode=archive] #advA,body[data-mode=archive] #adv{display:none}
 </nav></div>
 
 <style>
+#barDone{display:none}
 .panel{position:fixed;top:14px;right:14px;max-height:calc(100% - 28px);width:288px;overflow:auto;padding:16px 18px 18px;z-index:3;font-size:15px}
 .panel header{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:6px}
 .panel h1{font:500 30px/1 var(--ff);letter-spacing:-.01em;margin:0}
@@ -137,7 +139,8 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:11px;heigh
 input[type=range]::-moz-range-thumb{width:11px;height:11px;border-radius:50%;background:var(--ink);border:0}
 @media(max-width:820px){
   .panel{top:auto;left:0;right:0;bottom:0;width:auto;max-height:58vh;transform:translateY(105%);transition:transform .25s}
-  .panel.open{transform:none;background:var(--bg,#0b0b0b)}
+  .panel.open{transform:none;background:var(--bg,#0b0b0b);z-index:9;box-shadow:0 -10px 30px rgba(0,0,0,.18)}
+  #barDone{display:block;position:sticky;top:0;margin:-4px 0 4px auto;background:none;border:0;padding:6px 0;font:500 17px var(--ff);color:var(--ink);cursor:pointer;z-index:1}
   .acts{right:14px}
   #more{display:inline-flex}
 }
@@ -226,7 +229,7 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
   <div class="end"><button type="button" class="L" id="dCancel">Cancel</button><button type="submit" class="L k">Save</button></div>
 </form></dialog>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js" integrity="sha384-rwykjmWNwVxboyFmvK9OXN0wj9hnMHA2aAHtits54DuACyCq0M2PrSNxhRb+hvXT" crossorigin="anonymous"></script>
-<script src="supa.js?v=371e64cb"></script>
+<script src="supa.js?v=b4a1baf8"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" integrity="sha384-CI3ELBVUz9XQO+97x6nwMDPosPR5XvsxW2ua7N1Xeygeh1IxtgqtCkGfQY9WWdHu" crossorigin="anonymous"></script>
 <script>
 {
@@ -763,6 +766,9 @@ $('play').onclick=e=>{e.stopPropagation();if(rec)return;playing=!playing;held=99
 $('play').textContent=playing?'Pause':'Play';
 out.addEventListener('click',e=>{const p=$('bar').getBoundingClientRect(),mid=innerWidth>820?p.left/2:innerWidth/2;step(e.clientX<mid?-1:1)});
 $('more').onclick=()=>{const o=$('bar').classList.toggle('open');$('more').setAttribute('aria-expanded',o);setTimeout(draw,300)};
+/* phone: the settings sheet covers the buttons, so it closes with its own Done or a tap on the book */
+{const d=document.createElement('button');d.type='button';d.id='barDone';d.textContent='Done';d.onclick=e=>{e.stopPropagation();$('more').click()};$('bar').prepend(d);
+ out.addEventListener('click',e=>{if(innerWidth<=820&&$('bar').classList.contains('open')){e.stopImmediatePropagation();$('more').click()}},true)}
 addEventListener('keydown',e=>{if(e.target.closest('select,input'))return;
   if(e.key==='ArrowRight')step(1);else if(e.key==='ArrowLeft')step(-1);else if(e.key===' '){e.preventDefault();$('play').click()}});
 
@@ -827,7 +833,10 @@ function renderAdv(){
   box.querySelector('[aria-selected=true]')?.scrollIntoView({block:'nearest',inline:'nearest'});
 }
 $('advAllBtn').onclick=e=>{e.stopPropagation();pick=new Set([...Array(L).keys()]);renderAdv()};
-$('advA').onclick=e=>{e.stopPropagation();ADV.on=!ADV.on;$('advA').setAttribute('aria-pressed',ADV.on);$('adv').hidden=!ADV.on;if(ADV.on)renderAdv();advChanged();sizeOut()};
+/* on a phone the sheet strip sits right above the buttons, whatever height they wrap to */
+function placeAdv(){const q=$('adv');if(innerWidth>820){q.style.bottom='';return}const t=document.querySelector('.acts').getBoundingClientRect().top;q.style.bottom=Math.round(innerHeight-t+10)+'px'}
+addEventListener('resize',()=>{if(!$('adv').hidden)placeAdv()});
+$('advA').onclick=e=>{e.stopPropagation();ADV.on=!ADV.on;$('advA').setAttribute('aria-pressed',ADV.on);$('adv').hidden=!ADV.on;if(ADV.on){renderAdv();placeAdv()}advChanged();sizeOut()};
 
 /* ---------- loading ---------- */
 let cur={};
