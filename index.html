@@ -31,12 +31,13 @@ body.check{background:repeating-conic-gradient(#dcdcda 0 25%,#f4f4f2 0 50%) 0 0/
 #authMenu{position:fixed;right:14px;bottom:46px;z-index:7;display:flex;flex-direction:column;align-items:flex-end;gap:6px;padding:12px 14px;font-size:13px;max-width:260px}
 #authMenu[hidden],#gbtn[hidden],#authOut[hidden]{display:none}
 /* Vektra is a narrow capital face: a little larger and wider spaced to stay readable */
-body{letter-spacing:.03em}
-.L,select,.panel,dialog{font-size:18px}
-.panel h1{font-size:34px;letter-spacing:.01em}
-.panel h2{font-size:14px;margin-top:22px}
-#name,.row output,#busy,#authMenu{font-size:15px}
-.row{min-height:42px}#authMail{opacity:.6;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:230px}
+html body{letter-spacing:.03em}
+html .L,html select,html .panel,html dialog{font-size:19px}
+html .panel h1{font-size:36px;letter-spacing:.01em}
+html .panel h2{font-size:15px;margin-top:22px}
+html #name,html .row output,html #busy,html #authMenu{font-size:16px}
+html .row{min-height:44px;grid-template-columns:92px minmax(0,1fr) 44px}
+html .panel{width:316px}#authMail{opacity:.6;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:230px}
 @media (max-width:820px){.acts,.aacts{right:44px!important}}
 </style>
 </head>
