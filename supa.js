@@ -1,58 +1,97 @@
-/* Book flip on the open web: one shared archive on Supabase. Everyone can look,
-   anyone signed in with Google can add books and change or remove their own. Downloads go to the browser. */
+/* Book flip on the open web: one shared archive on Supabase.
+   Signing in with Google (in a popup) is needed to see the archive and to add books.
+   Everyone signed in sees the same books; only the person who added a book can change or remove it.
+   Files are private: they are opened through short-lived signed links. Downloads go to the browser. */
 (()=>{
+if(window.top!==window.self){document.documentElement.style.display='none';try{window.top.location=window.self.location}catch(e){}return}  /* never inside someone else's frame */
 if(window.claude)return;
 const URL_='https://klbkhuupwwfdnngjeiga.supabase.co',KEY='sb_publishable__aDLfhdsaedOquT5pLHZ8Q_FGn3cTug';
-const sb=window.supabase.createClient(URL_,KEY);
-window.__blob=id=>id?`${URL_}/storage/v1/object/public/files/${id}`:'';
-window.__me=null;
+const BASE=location.origin+location.pathname.replace(/[^/]*$/,'');
+const sb=window.supabase.createClient(URL_,KEY,{auth:{flowType:'pkce',detectSessionInUrl:false,persistSession:true,autoRefreshToken:true}});
 const $=id=>document.getElementById(id);
 const busy=(m,ms)=>{const b=$('busy');if(!b)return;b.textContent=m;if(ms)setTimeout(()=>{if(b.textContent===m)b.textContent=''},ms)};
 
-/* ---------- sign in ---------- */
-let user=null;
-function paint(){
-  window.__me=user?user.id:null;const a=$('auth');if(!a)return;
-  a.textContent=user?'Sign out':'Sign in';a.title=user?(user.email||''):'Sign in with Google to add books';
+/* ---------- signed links for private files ---------- */
+const signed=new Map();
+window.__blob=id=>signed.get(id)||'';
+async function sign(ids){
+  ids=[...new Set(ids.filter(id=>typeof id==='string'&&/^[0-9a-f-]{36}\/[a-z0-9]+\.(pdf|jpg|png|webp)$/.test(id)))];
+  for(let i=0;i<ids.length;i+=100){const {data}=await sb.storage.from('files').createSignedUrls(ids.slice(i,i+100),7200);
+    for(const d of data||[])if(d.signedUrl&&!d.error)signed.set(d.path,d.signedUrl)}
 }
-function signIn(){sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname}})}
-addEventListener('DOMContentLoaded',()=>{
-  const tabs=$('tabs');if(tabs){const b=document.createElement('button');b.id='auth';b.type='button';tabs.append(b);
-    b.onclick=async()=>{if(user){await sb.auth.signOut()}else signIn()}}
-  paint();
-  /* adding needs an account: ask before the dialog opens */
-  $('add')?.addEventListener('click',e=>{if(user)return;e.stopImmediatePropagation();e.preventDefault();
-    busy('Sign in with Google to add books. Then open the PDF again.',5000);setTimeout(signIn,1600)},true);
-});
-sb.auth.onAuthStateChange((_e,s)=>{const was=user&&user.id;user=s?s.user:null;paint();if((user&&user.id)!==was)refresh()});
 
-/* ---------- books ---------- */
-const subs=new Set();
-const toDoc=r=>({id:r.id,data:()=>({...r.data,owner:r.owner,created:r.data.created||r.created})});
-async function refresh(){
-  const {data,error}=await sb.from('books').select('*').order('created');
-  if(error){subs.forEach(s=>s.err&&s.err(error));return}
-  const snap={docs:data.map(toDoc),metadata:{fromCache:false}};subs.forEach(s=>s.f(snap));
+/* ---------- sign in through a popup, so an open PDF is not lost ---------- */
+let user=null,pending=null;
+function paint(){window.__me=user?user.id:null;const a=$('auth');if(a){a.textContent=user?'Sign out':'Sign in';a.title=user?(user.email||''):'Sign in with Google'}}
+async function signIn(then){
+  pending=then||null;
+  const w=window.open('about:blank','bookflip-signin','width=480,height=640');   /* opened at once, or browsers block it */
+  const {data,error}=await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:BASE+'auth.html',skipBrowserRedirect:true}});
+  if(error||!data||!data.url){if(w)w.close();busy('Sign-in is not available right now',4000);return}
+  if(w)w.location.href=data.url;else location.href=data.url;
 }
+addEventListener('message',async e=>{
+  if(e.origin!==location.origin||!e.data||e.data.type!=='bookflip-auth')return;
+  if(!e.data.ok){busy(e.data.error||'Sign-in did not finish',4000);pending=null;return}
+  const {data}=await sb.auth.getSession();user=data.session?data.session.user:null;paint();
+  if(user){await refresh();const f=pending;pending=null;if(f)f()}
+});
+sb.auth.onAuthStateChange((ev,s)=>{const was=user&&user.id;user=s?s.user:null;paint();
+  if((user&&user.id)!==was){refresh();if(!user&&document.body.dataset.mode==='archive')document.querySelector('#tabs button[data-m=flip]')?.click()}});
+
+addEventListener('DOMContentLoaded',()=>{
+  const tabs=$('tabs');
+  if(tabs){const b=document.createElement('button');b.id='auth';b.type='button';tabs.append(b);
+    b.onclick=async()=>{if(user){await sb.auth.signOut();signed.clear()}else signIn()};
+    /* the archive is for signed-in visitors */
+    const arch=tabs.querySelector('button[data-m=archive]');
+    arch?.addEventListener('click',e=>{if(user)return;e.stopImmediatePropagation();e.preventDefault();busy('Sign in with Google to see the archive',4000);signIn(()=>arch.click())},true);}
+  const add=$('add');
+  add?.addEventListener('click',e=>{if(user)return;e.stopImmediatePropagation();e.preventDefault();busy('Sign in with Google to add this book',4000);signIn(()=>add.click())},true);
+  paint();
+});
+
+/* ---------- books: nothing from the database reaches the page unchecked ---------- */
+const HEX=/^#[0-9a-fA-F]{6}$/,str=(v,n)=>typeof v==='string'?v.slice(0,n):'',num=(v,lo,hi,d)=>{v=+v;return Number.isFinite(v)?Math.min(hi,Math.max(lo,v)):d};
+const pick=(v,list,d)=>list.includes(v)?v:d,hex=(v,d='')=>typeof v==='string'&&HEX.test(v)?v:d,fid=v=>typeof v==='string'&&/^[0-9a-f-]{36}\/[a-z0-9]+\.(pdf|jpg|png|webp)$/.test(v)?v:null;
+function clean(d){d=d&&typeof d==='object'?d:{};return{
+  title:str(d.title,200),credit:str(d.credit,200),desc:str(d.desc,4000),spine:str(d.spine,120),
+  link:typeof d.link==='string'&&/^https:\/\/[^\s"'<>\\]+$/.test(d.link)?d.link.slice(0,500):'',
+  cover:pick(d.cover,['soft','hard','round','swiss','staple'],'soft'),finish:pick(d.finish,['matte','gloss','cloth'],'matte'),
+  spineDir:pick(d.spineDir,['down','up'],'down'),paper:str(d.paper,20),weight:num(d.weight,40,400,115),
+  color:hex(d.color,'#cccccc'),cloth:hex(d.cloth,''),spineColor:hex(d.spineColor,''),edge:hex(d.edge,''),ribbon:hex(d.ribbon,''),band:hex(d.band,''),
+  w_mm:num(d.w_mm,20,1000,148),h_mm:num(d.h_mm,20,1000,210),pages:num(d.pages,1,5000,8),
+  pdfParts:Array.isArray(d.pdfParts)?d.pdfParts.map(fid).filter(Boolean).slice(0,40):[],coverId:fid(d.coverId),backId:fid(d.backId),created:num(d.created,0,1e15,0)}}
+const subs=new Set();let rows=[];
+async function refresh(){
+  if(!user){rows=[];emit();return}
+  const {data,error}=await sb.from('books').select('id,owner,created,data').order('created');
+  if(error){subs.forEach(s=>s.err&&s.err(error));return}
+  rows=data.map(r=>({id:r.id,owner:r.owner,created:r.created,d:clean(r.data)}));
+  await sign(rows.flatMap(r=>[r.d.coverId,r.d.backId,...r.d.pdfParts]));emit();
+}
+function emit(){const snap={docs:rows.map(r=>({id:r.id,data:()=>({...r.d,owner:r.owner,created:r.d.created||r.created})})),metadata:{fromCache:false}};subs.forEach(s=>s.f(snap))}
 sb.channel('books').on('postgres_changes',{event:'*',schema:'public',table:'books'},()=>refresh()).subscribe();
-const need=()=>{if(!user){signIn();throw new Error('Sign in first')}};
+setInterval(()=>{if(user)refresh()},90*60*1000); /* signed links last two hours */
+const need=()=>{if(!user)throw new Error('Sign in first')};
 const books={
   onSnapshot(f,err){const s={f,err};subs.add(s);refresh();return()=>subs.delete(s)},
-  async add(o){need();const {data,error}=await sb.from('books').insert({data:o,created:o.created||Date.now()}).select('id').single();if(error)throw error;refresh();return{id:data.id}},
+  async add(o){need();const {data,error}=await sb.from('books').insert({data:o,created:o.created||Date.now()}).select('id').single();if(error)throw error;await refresh();return{id:data.id}},
   doc:id=>({
     async update(f){need();const {data:r,error:e1}=await sb.from('books').select('data').eq('id',id).single();if(e1)throw e1;
-      const {error}=await sb.from('books').update({data:{...r.data,...f}}).eq('id',id);if(error)throw error;refresh()},
-    async delete(){need();const {error}=await sb.from('books').delete().eq('id',id);if(error)throw error;refresh()}})
+      const {error}=await sb.from('books').update({data:{...r.data,...f}}).eq('id',id);if(error)throw error;await refresh()},
+    async delete(){need();const {error}=await sb.from('books').delete().eq('id',id);if(error)throw error;await refresh()}})
 };
 const EXT={'application/pdf':'pdf','image/jpeg':'jpg','image/png':'png','image/webp':'webp'};
 const caps={
   downloads:{async save({filename,data}){const a=document.createElement('a'),u=URL.createObjectURL(data);a.href=u;a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);return{status:'saved'}}},
   db:{collection:n=>n==='books'?books:null},
   assets:{
-    async upload(blob,o={}){need();const type=o.type||blob.type||'application/octet-stream';
-      const path=`${user.id}/${Date.now().toString(36)}${Math.random().toString(36).slice(2,8)}.${EXT[type]||'bin'}`;
-      const {error}=await sb.storage.from('files').upload(path,blob,{contentType:type,cacheControl:'31536000'});if(error)throw error;return{id:path}},
-    async delete(id){await sb.storage.from('files').remove([id])}}
+    async upload(blob,o={}){need();const type=o.type||blob.type;if(!EXT[type])throw new Error('Unsupported file type');
+      const path=`${user.id}/${Date.now().toString(36)}${Math.random().toString(36).slice(2,10)}.${EXT[type]}`;
+      const {error}=await sb.storage.from('files').upload(path,blob,{contentType:type,cacheControl:'3600',upsert:false});
+      if(error)throw error;await sign([path]);return{id:path}},
+    async delete(id){if(fid(id))await sb.storage.from('files').remove([id])}}
 };
 const ready=sb.auth.getSession().then(({data})=>{user=data.session?data.session.user:null;paint()}).catch(()=>{});
 window.claude={use:async k=>{await ready;return caps[k]||null}};

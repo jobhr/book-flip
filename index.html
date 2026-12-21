@@ -2,9 +2,10 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net 'sha256-mooW0vo1+xE30gq57eVF38OhK7VoKHk1KU6mYUNlp+w='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob: https://klbkhuupwwfdnngjeiga.supabase.co; media-src blob:; connect-src 'self' blob: data: https://klbkhuupwwfdnngjeiga.supabase.co wss://klbkhuupwwfdnngjeiga.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
+<meta name="referrer" content="strict-origin">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Book flip</title>
-<meta name="claude:search" content="A PDF-to-booklet tool with an archive. Flip turns the pages of a PDF on a 3D booklet as stop-motion photos on a full-screen ground; Add to archive keeps the book with its real size, page count, cover type and finish. The archive shows the books standing in a slowly turning ring or as spines that fall onto a shelf between bookends, with a colour-coded list and a turnable 3D view of each book.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;900&display=swap" rel="stylesheet">
@@ -156,9 +157,9 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
   <div class="fl"><span>Preview</span><canvas id="dPrev" width="300" height="40" aria-label="Spine preview"></canvas></div>
   <div class="end"><button type="button" class="L" id="dCancel">Cancel</button><button type="submit" class="L k">Save</button></div>
 </form></dialog>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js" integrity="sha384-rwykjmWNwVxboyFmvK9OXN0wj9hnMHA2aAHtits54DuACyCq0M2PrSNxhRb+hvXT" crossorigin="anonymous"></script>
 <script src="supa.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" integrity="sha384-CI3ELBVUz9XQO+97x6nwMDPosPR5XvsxW2ua7N1Xeygeh1IxtgqtCkGfQY9WWdHu" crossorigin="anonymous"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -560,7 +561,7 @@ function sizeFor(count,aspect){PH=count>120?900:count>40?1250:1600;PW=Math.round
 let pdfjs=null;
 function loadPdfJs(){
   return pdfjs||(pdfjs=new Promise((ok,no)=>{
-    const add=(f,cb)=>{const s=document.createElement('script');s.src=PDFJS+f;s.onload=cb;s.onerror=()=>{pdfjs=null;no(new Error('pdf.js'))};document.body.appendChild(s)};
+    const add=(f,cb)=>{const s=document.createElement('script');s.src=PDFJS+f;s.crossOrigin='anonymous';s.integrity={'pdf.min.js':'sha384-/1qUCSGwTur9vjf/z9lmu/eCUYbpOTgSjmpbMQZ1/CtX2v/WcAIKqRv+U1DUCG6e','pdf.worker.min.js':'sha384-SnzOobpRMLXZ52iJvZm/C0fYw0OQemTXzTjIsdsfMcrCtCEe9qgzxTd3RSklO5x2'}[f];s.onload=cb;s.onerror=()=>{pdfjs=null;no(new Error('pdf.js'))};document.body.appendChild(s)};
     add('pdf.min.js',()=>add('pdf.worker.min.js',()=>{const lib=window.pdfjsLib||window['pdfjs-dist/build/pdf'];lib.GlobalWorkerOptions.workerSrc=PDFJS+'pdf.worker.min.js';ok(lib)}));
   }));
 }
@@ -668,6 +669,5 @@ window.__book={get view(){return view},set view(v){view=v},draw,newPhoto,S,apply
 }
 </script>
 <script src="archive.js"></script>
-<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
 </body>
 </html>

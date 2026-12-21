@@ -283,7 +283,7 @@ $('aList').onclick=()=>{A.list=!A.list;$('alist').hidden=!A.list;$('aList').clas
 
 /* ---------- shelf: spines fall in, settle and can be thrown ---------- */
 const sc=$('shelf2d'),sx=sc.getContext('2d');let M=null,eng=null,bodies=[],mc=null,shelfRun=false,spineImgs=[],floorY=0,ends=[];
-function loadMatter(){return window.Matter?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/matter-js/0.19.0/matter.min.js';s.onload=ok;s.onerror=no;document.body.append(s)})}
+function loadMatter(){return window.Matter?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/matter-js/0.19.0/matter.min.js';s.crossOrigin='anonymous';s.integrity='sha384-OqQP3UcU7efkEYDRjGmQou2uEvzGFGRtwdYXTjnupeB9cWogSgQ4BOhyklFBYbBR';s.onload=ok;s.onerror=no;document.body.append(s)})}
 async function buildShelf(){
   try{await loadMatter()}catch(e){busy('Shelf could not load',3000);return}
   M=Matter;const pr=Math.min(devicePixelRatio||1,2),W=innerWidth,H=innerHeight;sc.width=W*pr;sc.height=H*pr;sx.setTransform(pr,0,0,pr,0,0);
