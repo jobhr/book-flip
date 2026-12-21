@@ -6,7 +6,7 @@
 if(window.top!==window.self){document.documentElement.style.display='none';try{window.top.location=window.self.location}catch(e){}return}  /* never inside someone else's frame */
 if(window.claude)return;
 /* a newer version online? load it, instead of running what the browser kept */
-const BUILD='ea529952f1';
+const BUILD='e8faaad4b9';
 fetch('version.txt',{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=v.trim();
   if(v&&v!==BUILD&&sessionStorage.getItem('bf-reload')!==v){sessionStorage.setItem('bf-reload',v);location.reload()}}).catch(()=>{});
 const URL_='https://klbkhuupwwfdnngjeiga.supabase.co',KEY='sb_publishable__aDLfhdsaedOquT5pLHZ8Q_FGn3cTug';
