@@ -310,7 +310,7 @@ $('aRing').onclick=()=>setView('ring');$('aStack').onclick=()=>setView('stack');
 function busy(m,ms){const b=$('busy');b.textContent=m;if(ms)setTimeout(()=>{if(b.textContent===m)b.textContent=''},ms)}
 
 /* ---------- mode switch ---------- */
-const GROUND={black:'#0b0b0b',paper:'#e6e6e3',pink:'#ecdcdb',pad:'#ffffff'};
+const GROUND={black:'#0b0b0b',paper:'#e6e6e3',pink:'linear-gradient(rgba(238,224,223,.62),rgba(238,224,223,.62)),#ecdcdb url(pink.jpg) center/cover',pad:'#ffffff'};
 function setMode(m){document.body.dataset.mode=m;$('arch').hidden=m!=='archive';
   document.body.style.background=m==='archive'?(BF.S.bgc==='color'?BF.S.gcol:GROUND[BF.S.bgc]||''):'';floor.material.opacity=BF.S.bgc==='black'?.5:.28;
   document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.m===m));
