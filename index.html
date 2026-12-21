@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://accounts.google.com/gsi/client 'sha256-DT30A+FgGLxLg3m+PkHNdbTtAlGG7cuvEJl7Ng0XFVI=' 'sha256-g4mTQ320AbAwukiNOoMD0JkCRvgNd37X7d5Y4vpDFVU='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style https://use.typekit.net https://p.typekit.net; font-src https://fonts.gstatic.com https://use.typekit.net data:; img-src 'self' data: blob: https://klbkhuupwwfdnngjeiga.supabase.co; media-src blob:; connect-src 'self' blob: data: https://klbkhuupwwfdnngjeiga.supabase.co wss://klbkhuupwwfdnngjeiga.supabase.co https://accounts.google.com/gsi/; worker-src 'self' blob:; object-src 'none'; frame-src https://accounts.google.com/gsi/; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://accounts.google.com/gsi/client 'sha256-SubzaMWAJv4WBq7+P5yqFgZsQHxRg8r5BH78uvxr5Js=' 'sha256-g4mTQ320AbAwukiNOoMD0JkCRvgNd37X7d5Y4vpDFVU='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style https://use.typekit.net https://p.typekit.net; font-src https://fonts.gstatic.com https://use.typekit.net data:; img-src 'self' data: blob: https://klbkhuupwwfdnngjeiga.supabase.co; media-src blob:; connect-src 'self' blob: data: https://klbkhuupwwfdnngjeiga.supabase.co wss://klbkhuupwwfdnngjeiga.supabase.co https://accounts.google.com/gsi/; worker-src 'self' blob:; object-src 'none'; frame-src https://accounts.google.com/gsi/; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Book flip</title>
@@ -257,7 +257,7 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
   <div class="end"><button type="button" class="L" id="dCancel">Cancel</button><button type="submit" class="L k">Save</button></div>
 </form></dialog>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js" integrity="sha384-rwykjmWNwVxboyFmvK9OXN0wj9hnMHA2aAHtits54DuACyCq0M2PrSNxhRb+hvXT" crossorigin="anonymous"></script>
-<script src="supa.js?v=c45be0d7"></script>
+<script src="supa.js?v=0d43a2d7"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" integrity="sha384-CI3ELBVUz9XQO+97x6nwMDPosPR5XvsxW2ua7N1Xeygeh1IxtgqtCkGfQY9WWdHu" crossorigin="anonymous"></script>
 <script>
 {
@@ -573,7 +573,11 @@ function dress(mesh,mat,j,i,flip){
   if(('VELLUM' in mat.defines)!==pp){if(pp)mat.defines.VELLUM='';else delete mat.defines.VELLUM;mat.needsUpdate=true}
   if(pp){const P=VELLUM[vellum(j)],u=mat.userData.vu,c=new T.Color(P.t).convertSRGBToLinear(),d=dims(j);
     u.vT.value=1-vAlpha(P);u.vR0.value=.15+.004*P.g;u.vTint.value.set(c.r,c.g,c.b);u.vAsp.value=d.h/d.w}
-  mat.depthWrite=!tr;mesh.castShadow=!v;
+  mat.depthWrite=!tr;
+  /* a lifted tracing sheet lets part of the light through: its shadow is a stipple that the soft shadow filter turns into a pale shadow */
+  if(pp&&mesh===leaf){if(!leaf.customDepthMaterial)leaf.customDepthMaterial=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking,alphaMap:ditherTex(),alphaTest:.5});
+    leaf.customDepthMaterial.alphaTest=Math.min(.95,mat.userData.vu.vT.value);mesh.castShadow=true}
+  else mesh.castShadow=!v;
   const sh=v&&VELLUM[vellum(j)].sheen;mat.roughness=sh?.42:.9;mat.envMapIntensity=sh?1.1:.5;
 }
 const ANI=R.capabilities.getMaxAnisotropy();
@@ -645,7 +649,11 @@ addEventListener('resize',sizeOut);
    1 the scene without tracing sheets, into a linear buffer, plus its depth
    2 per tracing sheet, far to near: a blur pyramid of what is already there, then the sheet on top
    3 tone map to the screen */
-let PP=null;
+let PP=null,DT=null;
+function ditherTex(){if(DT)return DT;/* 4×4 Bayer matrix, one cell per shadow-map texel: the soft shadow filter averages it into an even tone */
+  const B=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5],c=document.createElement('canvas');c.width=c.height=4;const x=c.getContext('2d'),d=x.createImageData(4,4);
+  for(let i=0;i<16;i++){const v=Math.round((B[i]+.5)/16*255);d.data[i*4]=d.data[i*4+1]=d.data[i*4+2]=v;d.data[i*4+3]=255}x.putImageData(d,0,0);
+  DT=new T.CanvasTexture(c);DT.wrapS=DT.wrapT=T.RepeatWrapping;DT.repeat.set(120,165);DT.magFilter=DT.minFilter=T.NearestFilter;DT.generateMipmaps=false;return DT}
 function ppOK(){
   if(PP)return PP.ok;PP={ok:false};
   try{if(!R.capabilities.isWebGL2||!R.extensions.get('EXT_color_buffer_float'))return false;
@@ -674,7 +682,9 @@ function renderScene(){
   if(PP.acc.width!==w||PP.acc.height!==h){PP.acc.setSize(w,h);PP.dep.setSize(w,h);PP.snap.setSize(w,h);PP.lv.forEach(([a,b],k)=>{const lw=Math.max(1,w>>(k+1)),lh=Math.max(1,h>>(k+1));a.setSize(lw,lh);b.setSize(lw,lh)})}
   const tm=R.toneMapping,ac=R.autoClear,cc=R.getClearColor(new T.Color()),ca=R.getClearAlpha();R.toneMapping=T.NoToneMapping;
   vs.forEach(m=>m.layers.set(1));
+  const vm=vs.flatMap(m=>[].concat(m.material));vm.forEach(m=>{m.colorWrite=false;m.depthWrite=false});cam.layers.enable(1);VU.tDepth.value=PP.snap.texture;
   R.setRenderTarget(PP.dep);R.render(scene,cam);
+  cam.layers.disable(1);vm.forEach(m=>{m.colorWrite=true;m.depthWrite=true});
   const su=R.shadowMap.autoUpdate;R.shadowMap.autoUpdate=false;
   R.setRenderTarget(PP.acc);R.render(scene,cam);
   Object.assign(VU,{});VU.tP0.value=PP.snap.texture;PP.lv.forEach(([a],k)=>VU['tP'+(k+1)].value=a.texture);VU.tDepth.value=PP.dep.depthTexture;
