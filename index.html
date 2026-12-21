@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net 'sha256-mooW0vo1+xE30gq57eVF38OhK7VoKHk1KU6mYUNlp+w='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob: https://klbkhuupwwfdnngjeiga.supabase.co; media-src blob:; connect-src 'self' blob: data: https://klbkhuupwwfdnngjeiga.supabase.co wss://klbkhuupwwfdnngjeiga.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net 'sha256-mooW0vo1+xE30gq57eVF38OhK7VoKHk1KU6mYUNlp+w='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob: https://klbkhuupwwfdnngjeiga.supabase.co https://*.googleusercontent.com; media-src blob:; connect-src 'self' blob: data: https://klbkhuupwwfdnngjeiga.supabase.co wss://klbkhuupwwfdnngjeiga.supabase.co; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Book flip</title>
@@ -17,6 +17,13 @@ html,body{height:100%;margin:0;overflow:hidden}
 body{color:var(--ink);background:#000;font:13px/1.45 Rubik,system-ui,sans-serif}
 body.check{background:repeating-conic-gradient(#dcdcda 0 25%,#f4f4f2 0 50%) 0 0/20px 20px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<style>
+#auth{position:fixed;left:14px;bottom:14px;z-index:7;width:44px;height:44px;border:0;border-radius:50%;padding:0;display:grid;place-items:center;overflow:hidden;cursor:pointer;color:#111;font:900 17px Rubik,sans-serif}
+#auth img{width:100%;height:100%;object-fit:cover}
+#authMenu{position:fixed;left:14px;bottom:66px;z-index:7;display:flex;flex-direction:column;gap:6px;padding:12px 14px;font-size:13px;max-width:260px}
+#authMenu[hidden]{display:none}#authMail{opacity:.6;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.acts,.aacts{left:66px!important}
 </style>
 </head>
 <body>

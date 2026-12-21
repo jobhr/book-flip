@@ -22,7 +22,15 @@ async function sign(ids){
 
 /* ---------- sign in through a popup, so an open PDF is not lost ---------- */
 let user=null,pending=null;
-function paint(){window.__me=user?user.id:null;const a=$('auth');if(a){a.textContent=user?'Sign out':'Sign in';a.title=user?(user.email||''):'Sign in with Google'}}
+function paint(){
+  window.__me=user?user.id:null;const a=$('auth');if(!a)return;
+  const m=user?user.user_metadata||{}:{},pic=typeof m.avatar_url==='string'&&/^https:\/\/[a-z0-9.-]+\.googleusercontent\.com\//.test(m.avatar_url)?m.avatar_url:'';
+  a.replaceChildren();a.classList.toggle('in',!!user);a.title=user?(user.email||''):'Sign in';a.setAttribute('aria-label',user?'Account':'Sign in');
+  if(pic){const i=new Image();i.src=pic;i.alt='';i.referrerPolicy='no-referrer';a.append(i)}
+  else if(user)a.textContent=((m.full_name||user.email||'?').trim()[0]||'?').toUpperCase();
+  else a.insertAdjacentHTML('beforeend','<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="8.5" r="3.6"/><path d="M4.8 20c.9-3.6 3.7-5.6 7.2-5.6s6.3 2 7.2 5.6"/></svg>');
+  const e=$('authMenu');if(e){e.hidden=true;$('authMail').textContent=user?(user.email||''):''}
+}
 async function signIn(then){
   pending=then||null;
   const w=window.open('about:blank','bookflip-signin','width=480,height=640');   /* opened at once, or browsers block it */
@@ -41,13 +49,20 @@ sb.auth.onAuthStateChange((ev,s)=>{const was=user&&user.id;user=s?s.user:null;pa
 
 addEventListener('DOMContentLoaded',()=>{
   const tabs=$('tabs');
-  if(tabs){const b=document.createElement('button');b.id='auth';b.type='button';tabs.append(b);
-    b.onclick=async()=>{if(user){await sb.auth.signOut();signed.clear()}else signIn()};
+  /* account circle, bottom left */
+  const b=document.createElement('button');b.id='auth';b.type='button';b.className='chip';document.body.append(b);
+  const menu=document.createElement('div');menu.id='authMenu';menu.className='chip';menu.hidden=true;
+  const mail=document.createElement('span');mail.id='authMail';const out=document.createElement('button');out.type='button';out.className='L';out.textContent='Sign out';
+  menu.append(mail,out);document.body.append(menu);
+  b.onclick=e=>{e.stopPropagation();if(user)menu.hidden=!menu.hidden;else signIn()};
+  out.onclick=async()=>{menu.hidden=true;await sb.auth.signOut();signed.clear()};
+  addEventListener('click',e=>{if(!menu.hidden&&!menu.contains(e.target))menu.hidden=true});
+  if(tabs){
     /* the archive is for signed-in visitors */
     const arch=tabs.querySelector('button[data-m=archive]');
-    arch?.addEventListener('click',e=>{if(user)return;e.stopImmediatePropagation();e.preventDefault();busy('Sign in with Google to see the archive',4000);signIn(()=>arch.click())},true);}
+    arch?.addEventListener('click',e=>{if(user)return;e.stopImmediatePropagation();e.preventDefault();busy('Sign in to see the archive',3000);signIn(()=>arch.click())},true);}
   const add=$('add');
-  add?.addEventListener('click',e=>{if(user)return;e.stopImmediatePropagation();e.preventDefault();busy('Sign in with Google to add this book',4000);signIn(()=>add.click())},true);
+  add?.addEventListener('click',e=>{if(user)return;e.stopImmediatePropagation();e.preventDefault();busy('Sign in to archive',3000);signIn(()=>add.click())},true);
   paint();
 });
 
