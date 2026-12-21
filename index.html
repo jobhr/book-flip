@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://accounts.google.com/gsi/client 'sha256-HApCfO0Wi5clyBvYDRct/hw9SGT6tggEzDz/8MUZ/Dk='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style https://use.typekit.net https://p.typekit.net; font-src https://fonts.gstatic.com https://use.typekit.net data:; img-src 'self' data: blob: https://klbkhuupwwfdnngjeiga.supabase.co; media-src blob:; connect-src 'self' blob: data: https://klbkhuupwwfdnngjeiga.supabase.co wss://klbkhuupwwfdnngjeiga.supabase.co https://accounts.google.com/gsi/; worker-src 'self' blob:; object-src 'none'; frame-src https://accounts.google.com/gsi/; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://accounts.google.com/gsi/client 'sha256-ptY6jKx1KboNtX2ErXTaKz11tPCKwveSiIkp8pwkNTg='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style https://use.typekit.net https://p.typekit.net; font-src https://fonts.gstatic.com https://use.typekit.net data:; img-src 'self' data: blob: https://klbkhuupwwfdnngjeiga.supabase.co; media-src blob:; connect-src 'self' blob: data: https://klbkhuupwwfdnngjeiga.supabase.co wss://klbkhuupwwfdnngjeiga.supabase.co https://accounts.google.com/gsi/; worker-src 'self' blob:; object-src 'none'; frame-src https://accounts.google.com/gsi/; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Book flip</title>
@@ -31,15 +31,25 @@ body.check{background:repeating-conic-gradient(#dcdcda 0 25%,#f4f4f2 0 50%) 0 0/
 #authMenu{position:fixed;right:14px;bottom:46px;z-index:7;display:flex;flex-direction:column;align-items:flex-end;gap:6px;padding:12px 14px;font-size:13px;max-width:260px}
 #authMenu[hidden],#gbtn[hidden],#authOut[hidden]{display:none}
 /* Vektra is a narrow capital face: a little larger and wider spaced to stay readable */
-html body{letter-spacing:.03em}
-html .L,html select,html .panel,html dialog,html #tabs button,html .aacts button{font-size:19px}
+html body{letter-spacing:.01em}
+html *{font-weight:500!important}
+html #tabs button{font-size:34px;line-height:41px;letter-spacing:0}
+html .L,html .aacts button{font-size:17px}
 html #bar>header{display:none}
-html .panel h2{font-size:15px;margin-top:22px}
-html .panel h2:first-of-type{margin-top:0}
-html #name,html .row output,html #busy,html #authMenu{font-size:16px}
-html .row{min-height:44px;grid-template-columns:92px minmax(0,1fr) 44px}
-html .panel{width:316px}
-@media (min-width:821px){html .acts{right:344px}html #bar{top:50%;transform:translateY(-50%);max-height:calc(100% - 140px)}}#authMail{opacity:.6;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:230px}
+html .panel,html #adv{font-size:17px}
+html .panel h2,html #adv h2{font-size:28px;line-height:34px;margin:24px 0 6px;letter-spacing:0;text-transform:none;color:var(--ink)}
+html .panel h2:first-of-type,html #adv h2{margin-top:0}
+html .row{min-height:40px;grid-template-columns:92px minmax(0,1fr) 44px}
+html .row{font-size:15px;color:var(--mut)}
+html .row select{font-size:17px;color:var(--ink)}
+html .row output{font-size:13px;color:var(--mut)}
+html #name,html #busy,html #authMenu{font-size:13px}
+html #adv .sh b{display:block;font-size:20px;line-height:25px;margin:22px 0 2px;color:var(--ink)}html #adv .sh b small{font-size:13px;color:var(--mut);margin-left:6px}html #adv{top:112px;bottom:88px;left:30px}
+html .panel{width:340px}
+html #adv{width:330px}
+html dialog{font-size:17px}
+html dialog h2,html dialog h3{font-size:28px}
+@media (min-width:821px){html .acts{right:368px}html #bar{top:96px;bottom:auto;transform:none;max-height:calc(100% - 184px)}}#authMail{opacity:.6;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:230px}
 @media (max-width:820px){.acts,.aacts{right:44px!important}}
 </style>
 </head>
@@ -62,6 +72,23 @@ body.over #drop{display:grid}
 #more{display:none}
 </style>
 <canvas id="out" aria-label="Booklet photographed on the chosen ground"></canvas>
+<style>
+#advA{position:fixed;left:12px;bottom:6px;z-index:4;border:0;background:none;padding:0 6px;cursor:pointer;font:500 46px/1 var(--ff);color:#e0281e;letter-spacing:0}
+#advA[aria-pressed=true]{text-decoration:underline 3px;text-underline-offset:6px}
+body[data-mode=archive] #advA,body[data-mode=archive] #adv{display:none}
+#adv{position:fixed;left:14px;top:96px;bottom:72px;width:300px;overflow:auto;z-index:3;font-size:15px}
+#adv h2{font:500 12px/1 var(--ff);text-transform:uppercase;margin:0 0 6px}
+#adv .sh{display:grid;grid-template-columns:1fr;gap:0;padding:8px 0;border-top:1px solid color-mix(in srgb,var(--ink) 18%,transparent)}
+#adv .sh b{font-weight:500;font-size:13px;color:var(--mut)}
+#adv .sh .row{min-height:32px}
+@media(max-width:820px){.acts{left:56px}#adv{left:0;right:0;width:auto;top:auto;bottom:0;max-height:58vh;padding:14px 16px;background:var(--bg,#0b0b0b)}}
+</style>
+<button id="advA" type="button" aria-pressed="false" title="Advanced: sheet sizes and tracing paper">A</button>
+<aside id="adv" hidden aria-label="Sheets">
+  <h2>Sheets</h2>
+  <label class="row">All<select id="advAll"><option value="">Set all sheets…</option><option value="book">Book size</option><option value="pdf">As in the PDF</option></select></label>
+  <div id="advList"></div>
+</aside>
 <div id="drop">Drop a PDF</div>
 <div id="busy" class="chip" role="status"></div>
 <div class="acts"><nav class="chip">
@@ -106,7 +133,8 @@ input[type=range]::-moz-range-thumb{width:11px;height:11px;border-radius:50%;bac
   <h2>Paper</h2>
   <label class="row">Stock<select id="paper"><option value="offset">Offset</option><option value="cream">Book cream</option><option value="recycled">Recycled</option><option value="newsprint">Newsprint</option><option value="matte">Matte coated</option><option value="silk">Silk</option><option value="gloss">Gloss</option></select></label>
   <label class="row">Weight<select id="weight"><option value="80">80 g/m²</option><option value="115">115 g/m²</option><option value="170">170 g/m²</option><option value="250">250 g/m²</option></select></label>
-  <label class="row">Binding<select id="bind"><option value="staple">Stapled</option><option value="glue">Glued</option></select></label>
+  <label class="row">Binding<select id="bind"><option value="staple">Stapled</option><option value="glue">Perfect bound</option><option value="swiss">Swiss binding</option><option value="hard">Hardcover</option></select></label>
+  <label class="row">Pages<select id="pages"><option value="auto">Auto</option><option value="single">Single pages</option><option value="spreads">Spreads</option></select></label>
   <h2>Shot</h2>
   <label class="row">Look<select id="look"><option value="photo">Photographed</option><option value="scan">Scanned</option></select></label>
   <label class="row">Light<select id="light"><option value="soft">Soft daylight</option><option value="sun">Sun</option></select></label>
@@ -184,7 +212,7 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
   <div class="end"><button type="button" class="L" id="dCancel">Cancel</button><button type="submit" class="L k">Save</button></div>
 </form></dialog>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js" integrity="sha384-rwykjmWNwVxboyFmvK9OXN0wj9hnMHA2aAHtits54DuACyCq0M2PrSNxhRb+hvXT" crossorigin="anonymous"></script>
-<script src="supa.js?v=cd87baa9"></script>
+<script src="supa.js?v=37d1819f"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" integrity="sha384-CI3ELBVUz9XQO+97x6nwMDPosPR5XvsxW2ua7N1Xeygeh1IxtgqtCkGfQY9WWdHu" crossorigin="anonymous"></script>
 <script>
 {
@@ -195,7 +223,7 @@ const out=$('out'), octx=out.getContext('2d'), busy=$('busy');
 const PDFJS='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
 
 /* ---------- settings ---------- */
-const S={paper:'offset',weight:'115',bind:'staple',look:'photo',light:'soft',bgc:'black',gcol:'#c9c4b8',fmt:'4:5',zoom:100,grain:45,turn:4,fps:10,pause:.5};
+const S={paper:'offset',weight:'115',bind:'staple',pages:'auto',look:'photo',light:'soft',bgc:'black',gcol:'#c9c4b8',fmt:'4:5',zoom:100,grain:45,turn:4,fps:10,pause:.5};
 const KEYS=Object.keys(S);
 const FMT={'4:5':[1080,1350],'9:16':[1080,1920],'1:1':[1080,1080],'16:9':[1920,1080]};
 /* paper as it behaves in real life: caliper in micron per g/m2, opacity relative to uncoated offset */
@@ -210,9 +238,9 @@ const PAPER={
 };
 /* show-through of uncoated offset at that weight; bending stiffness grows with thickness cubed */
 const WEIGHT={'80':{g:80,show:.075,bend:1.5,wave:1.5},'115':{g:115,show:.045,bend:1,wave:1},'170':{g:170,show:.022,bend:.56,wave:.6},'250':{g:250,show:.007,bend:.31,wave:.35}};
-const BIND={staple:{g:.045,bulge:.016,ao:.5},glue:{g:.09,bulge:.034,ao:.62}};
+const BIND={staple:{g:.045,bulge:.016,ao:.5},glue:{g:.09,bulge:.034,ao:.62},swiss:{g:.06,bulge:.02,ao:.45},hard:{g:.1,bulge:.04,ao:.62}};
 const MM=1/210;
-try{const o=JSON.parse(localStorage.getItem('bookflip')||'{}');for(const k in S)if(k in o)S[k]=o[k];if(o.light==='scan'){S.look='scan';S.light='soft'}if(!['black','paper','pink','color','pad','clear'].includes(S.bgc))S.bgc='black';if(!(S.paper in PAPER))S.paper='offset'}catch(e){}
+try{const o=JSON.parse(localStorage.getItem('bookflip')||'{}');for(const k in S)if(k in o)S[k]=o[k];if(o.light==='scan'){S.look='scan';S.light='soft'}if(!['black','paper','pink','color','pad','clear'].includes(S.bgc))S.bgc='black';if(!(S.paper in PAPER))S.paper='offset';if(!(S.bind in BIND))S.bind='glue'}catch(e){}
 const BG={black:0x000000,paper:0xe6e6e3,pink:0xf3c9cf,color:0xc9c4b8,pad:0xffffff,clear:0};
 
 /* ---------- renderer & scene ---------- */
@@ -307,7 +335,26 @@ function height(u,v,t,seed,closed,flat=1){
 /* a sheet never lies exactly square on the one below */
 const skew=seed=>({dx:.0035*hr(seed,6),dy:.003*hr(seed,7),rot:.003*hr(seed,8)});
 const leafT=()=>WEIGHT[S.weight].g*PAPER[S.paper].cal/1000*MM;
-const thick=k=>.0004+k*leafT()+(k>0?.28*MM:0);
+const thick=k=>.0004+k*leafT()+(k>0?.28*MM:0)+(k>0&&S.bind==='hard'?2.4/blockMM.w*W:0);
+
+/* ---------- sheets: every leaf can have its own size and paper (advanced) ---------- */
+let pageMM=[],blockMM={w:148,h:204},advVer=0;
+const ADV={on:false,size:{},paper:{}};
+const ISO={A4:[210,297],A5:[148,210],A6:[105,148]};
+const VELLUM={clear:'#eef0ec',blue:'#bcd6ea',pink:'#f0c6cf',yellow:'#f2e3a0',green:'#c8e3bd',grey:'#cfcfca'};
+const capA3=m=>{const k=Math.min(1,420/Math.max(m.w,m.h),297/Math.min(m.w,m.h));return{w:m.w*k,h:m.h*k}};
+function sheetMM(j){
+  const z=ADV.on&&ADV.size[j]||'book';
+  if(z==='pdf'){const a=pageMM[2*j]||blockMM,b=pageMM[2*j+1]||a;return capA3({w:Math.max(a.w,b.w),h:Math.max(a.h,b.h)})}
+  if(ISO[z]){const [s,l]=ISO[z];return blockMM.w>blockMM.h?{w:l,h:s}:{w:s,h:l}}
+  return blockMM;
+}
+/* size in scene units, spine edge stays at x=0; hardcover boards stand 3 mm over the block */
+function dims(j){
+  const m=sheetMM(j),e=S.bind==='hard'&&(j===0||j===L-1)?3:0;
+  return{w:(m.w+e)/blockMM.w*W,h:(m.h+2*e)/blockMM.h*H};
+}
+const vellum=j=>{const p=ADV.on&&ADV.paper[j];return p&&p in VELLUM?p:null};
 
 const paperMat=side=>new T.MeshPhysicalMaterial({color:0xffffff,vertexColors:true,side,metalness:0,roughness:.9,bumpMap:bumpTex,bumpScale:.003,envMapIntensity:.5});
 const mL=new T.Mesh(sheet(true),paperMat(T.DoubleSide)), mR=new T.Mesh(sheet(false),paperMat(T.DoubleSide));
@@ -335,32 +382,32 @@ function fillSheet(g,fn){
   g.computeVertexNormals();g.computeBoundingSphere();
 }
 /* static page: z follows the top sheet (zSeed), outline follows its own sheet (xySeed) */
-function setStatic(m,side,t,zSeed,xySeed,closed,drop){
+function setStatic(m,side,t,zSeed,xySeed,closed,drop,d){
   const B=BIND[S.bind],k=skew(xySeed);
   fillSheet(m.geometry,(ix,v,o)=>{const u=U[ix];
-    o[0]=side*u*(W+k.dx);o[1]=(v-.5)*H+u*(k.dy+k.rot*W*side);o[2]=height(u,v,t,zSeed,closed)-drop;
+    o[0]=side*u*(d.w+k.dx);o[1]=(v-.5)*d.h+u*(k.dy+k.rot*d.w*side);o[2]=height(u,v,t,zSeed,closed)-drop;
     o[3]=closed?1-.05*ex(1-u,.02):1-B.ao*ex(u,.04)-.1*ex(u,.16)});
 }
-function setLeaf(th,tl,tr,curl,twist,seed){
+function setLeaf(th,tl,tr,curl,twist,seed,d){
   const s=Math.sin(th),flat=1-s,base=tr+(tl-tr)*th/PI,B=BIND[S.bind];
-  const fn=(ix,v,o,row)=>{const u=U[ix];o[0]=row.x[ix];o[1]=(v-.5)*H;
+  const fn=(ix,v,o,row)=>{const u=U[ix];o[0]=row.x[ix];o[1]=(v-.5)*d.h;
     o[2]=row.z[ix]+(height(u,v,base,seed,false))*flat*flat+.0022;
     o[3]=1-(B.ao*ex(u,.04)+.1*ex(u,.16))*flat*flat};
   fn.row=v=>{const x=new Float32Array(NU+1),z=new Float32Array(NU+1);let px=0,pz=0;
-    for(let ix=1;ix<=NU;ix++){const um=(U[ix]+U[ix-1])/2,ph=th+curl*s*.55*(1+twist*(v-.5)*2)*(2*Math.exp(-um/.28)-1),d=(U[ix]-U[ix-1])*W;
-      px+=Math.cos(ph)*d;pz+=Math.sin(ph)*d;x[ix]=px;z[ix]=pz}
+    for(let ix=1;ix<=NU;ix++){const um=(U[ix]+U[ix-1])/2,ph=th+curl*s*.55*(1+twist*(v-.5)*2)*(2*Math.exp(-um/.28)-1),du=(U[ix]-U[ix-1])*d.w;
+      px+=Math.cos(ph)*du;pz+=Math.sin(ph)*du;x[ix]=px;z[ix]=pz}
     return{x,z}};
   fillSheet(leaf.geometry,fn);
 }
-function setEdges(m,side,t,seed,closed){
+function setEdges(m,side,t,seed,closed,d){
   const pos=[],uv=[],idx=[],rep=Math.max(1,t/.01);
   const strip=pts=>{const b=pos.length/3;pts.forEach((q,i)=>{const a=i/(pts.length-1);pos.push(q[0],q[1],0,q[0],q[1],q[2]-.0012);uv.push(a,0,a,rep)});
     for(let i=0;i<pts.length-1;i++){const a=b+i*2;idx.push(a,a+2,a+1,a+1,a+2,a+3)}};
   const vs=[...Array(NV+1)].map((_,i)=>i/NV);
-  strip(vs.map(v=>[side*W,(v-.5)*H,height(1,v,t,seed,closed)]));
-  strip(U.map(u=>[side*u*W,H/2,height(u,1,t,seed,closed)]));
-  strip(U.map(u=>[side*u*W,-H/2,height(u,0,t,seed,closed)]));
-  if(closed)strip(vs.map(v=>[0,(v-.5)*H,t]));
+  strip(vs.map(v=>[side*d.w,(v-.5)*d.h,height(1,v,t,seed,closed)]));
+  strip(U.map(u=>[side*u*d.w,d.h/2,height(u,1,t,seed,closed)]));
+  strip(U.map(u=>[side*u*d.w,-d.h/2,height(u,0,t,seed,closed)]));
+  if(closed)strip(vs.map(v=>[0,(v-.5)*d.h,t]));
   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));
   g.setIndex(idx);g.computeVertexNormals();m.geometry.dispose();m.geometry=g;
 }
@@ -369,16 +416,19 @@ function setEdges(m,side,t,seed,closed){
 let inks=[], n=0, L=0, PW=1000, PH=1380;
 const papers=new Map(), texs=new Map();
 function drawInk(x,ink){
-  if(!ink)return;const r=Math.min(PW/ink.width,PH/ink.height),w=ink.width*r,h=ink.height*r;
-  x.drawImage(ink,(PW-w)/2,(PH-h)/2,w,h);
+  if(!ink)return;const cw=x.canvas.width,ch=x.canvas.height,r=Math.min(cw/ink.width,ch/ink.height),w=ink.width*r,h=ink.height*r;
+  x.drawImage(ink,(cw-w)/2,(ch-h)/2,w,h);
 }
+function sheetCanvas(i){const c=document.createElement('canvas');if(i<0){c.width=PW;c.height=PH;return c}
+  const d=dims(i>>1);c.width=Math.round(PW*d.w/W);c.height=Math.round(PH*d.h/H);return c}
 function paperFor(i){
   if(papers.has(i))return papers.get(i);
-  const P=PAPER[S.paper],Wt=WEIGHT[S.weight],c=document.createElement('canvas');c.width=PW;c.height=PH;const x=c.getContext('2d');
+  const V=i>=0&&vellum(i>>1),P=V?{...PAPER.matte,tint:VELLUM[V],grainA:.05,fibers:0,specks:2,mottle:.05,gain:0}:PAPER[S.paper],Wt=WEIGHT[S.weight];
+  const c=sheetCanvas(i),x=c.getContext('2d'),PW=c.width,PH=c.height;
   x.fillStyle=P.tint;x.fillRect(0,0,PW,PH);
   x.globalCompositeOperation='multiply';
   const ink=i>=0&&i<n?inks[i]:null, back=i>=0&&(i^1)<n?inks[i^1]:null;
-  if(back&&i>0&&i<2*L-1){x.save();x.globalAlpha=P.opq*Wt.show;x.filter='blur(2px) grayscale(.4)';x.translate(PW,0);x.scale(-1,1);drawInk(x,back);x.restore()}
+  if(back&&(V||i>0&&i<2*L-1)){x.save();x.globalAlpha=V?.55:P.opq*Wt.show;x.filter=V?'blur(.6px)':'blur(2px) grayscale(.4)';x.translate(PW,0);x.scale(-1,1);drawInk(x,back);x.restore()}
   if(ink){x.save();x.filter=`${P.gain?`blur(${P.gain}px) `:''}saturate(${P.sat}) contrast(${P.con})`;drawInk(x,ink);x.restore()}
   x.globalCompositeOperation='screen';x.fillStyle=P.black;x.fillRect(0,0,PW,PH);
   /* uneven ink laydown and paper formation */
@@ -390,9 +440,27 @@ function paperFor(i){
     x.strokeStyle=`rgba(120,108,88,${.05+Math.random()*.07})`;x.beginPath();x.moveTo(a,b);x.quadraticCurveTo(a+rnd(8),b+rnd(8),a+Math.cos(an)*l,b+Math.sin(an)*l);x.stroke()}
   /* a few specks of dust, and slightly toned edges */
   x.globalAlpha=1;for(let f=0;f<P.specks;f++){x.fillStyle=`rgba(${50+Math.random()*60|0},${45+Math.random()*50|0},40,${.2+Math.random()*.45})`;x.beginPath();x.ellipse(Math.random()*PW,Math.random()*PH,.5+Math.random()*1.6,.4+Math.random()*1,Math.random()*3,0,7);x.fill()}
-  const g=x.createLinearGradient(0,0,PW,0);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(.92,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(150,130,100,.10)');
-  x.fillStyle=g;x.translate(i%2?PW:0,0);x.scale(i%2?-1:1,1);x.fillRect(0,0,PW,PH);
+  if(!V){const g=x.createLinearGradient(0,0,PW,0);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(.92,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(150,130,100,.10)');
+    x.fillStyle=g;x.translate(i%2?PW:0,0);x.scale(i%2?-1:1,1);x.fillRect(0,0,PW,PH)}
   papers.set(i,c);return c;
+}
+/* how much light tracing paper stops: little where it is blank, nearly all where ink sits on either side */
+function alphaTex(i,flip){
+  const k='a'+i+':'+flip;if(texs.has(k))return texs.get(k);
+  const c=sheetCanvas(i),x=c.getContext('2d'),j=i>>1,base={clear:.5,grey:.6}[vellum(j)]||.56;
+  x.fillStyle='#000';x.fillRect(0,0,c.width,c.height);x.globalCompositeOperation='lighten';x.filter='invert(1) grayscale(1)';
+  if(i<n&&inks[i])drawInk(x,inks[i]);
+  if((i^1)<n&&inks[i^1]){x.save();x.translate(c.width,0);x.scale(-1,1);drawInk(x,inks[i^1]);x.restore()}
+  x.filter='none';const g=Math.round(base*255);x.fillStyle=`rgb(${g},${g},${g})`;x.fillRect(0,0,c.width,c.height);
+  const e=Math.max(2,c.width*.004);x.globalCompositeOperation='source-over';x.strokeStyle='#d0d0d0';x.lineWidth=e*2;x.strokeRect(0,0,c.width,c.height);
+  const t=new T.CanvasTexture(c);if(flip){t.wrapS=T.RepeatWrapping;t.repeat.x=-1;t.offset.x=1}texs.set(k,t);return t;
+}
+/* put sheet j's page i on a mesh, opaque or as tracing paper */
+function dress(mesh,mat,j,i,flip){
+  setMap(mat,tex(i,flip));const v=i>=0&&!!vellum(j);
+  const a=v?alphaTex(i,flip):null;if(mat.alphaMap!==a){const re=!mat.alphaMap!==!a;mat.alphaMap=a;if(re)mat.needsUpdate=true}
+  if(mat.transparent!==v){mat.transparent=v;mat.needsUpdate=true}
+  mat.depthWrite=!v;mesh.castShadow=!v;
 }
 const ANI=R.capabilities.getMaxAnisotropy();
 function tex(i,flip){
@@ -411,7 +479,7 @@ function transTex(i,j){
   const t=new T.CanvasTexture(c);t.encoding=T.sRGBEncoding;texs.set(k,t);return t;
 }
 function prune(lo,hi){
-  for(const [k,t] of texs){const i=+k.replace(/^[mt]/,'').split(/[:_]/)[0];if(i!==-1&&(i<lo-3||i>hi+3)){t.dispose();texs.delete(k)}}
+  for(const [k,t] of texs){const i=+k.replace(/^[mta]/,'').split(/[:_]/)[0];if(i!==-1&&(i<lo-3||i>hi+3)){t.dispose();texs.delete(k)}}
   for(const i of papers.keys())if(i!==-1&&(i<lo-3||i>hi+3))papers.delete(i);
 }
 function clearPaper(){for(const t of texs.values())t.dispose();texs.clear();papers.clear()}
@@ -436,7 +504,7 @@ function fit(){
   document.body.classList.toggle('check',S.bgc==='clear');setInk();
 }
 function frameCam(w,h,ox,oy,margin){
-  const scan=S.look==='scan',fw=Math.max(50,w-2*ox),fh=Math.max(50,h-2*oy),asp=fw/fh;
+  const scan=S.look==='scan',fw=Math.max(50,ox&&freeW?freeW:w-2*Math.abs(ox)),fh=Math.max(50,h-2*oy),asp=fw/fh;
   const longT=Math.tan((scan?3.5:28)*PI/180),tv=asp<1?longT:longT/asp,th=tv*asp;
   cam.aspect=w/h;cam.fov=2*Math.atan(tv*h/fh)*180/PI;
   baseD=Math.max(W*1.08/th,H*.56/tv,.9*W+H*.53/tv)*margin*100/Math.max(50,S.zoom);
@@ -447,10 +515,12 @@ function frameCam(w,h,ox,oy,margin){
   cam.updateProjectionMatrix();
 }
 /* keep the booklet centred in the part of the screen the panel and buttons leave free */
+let freeW=0;
 function freeOffset(pr){
-  const p=$('bar').getBoundingClientRect(),a=document.querySelector('.acts nav').getBoundingClientRect();
-  const wide=innerWidth>820,ox=wide?Math.max(0,innerWidth-p.left)/2:0;
+  const p=$('bar').getBoundingClientRect(),a=document.querySelector('.acts nav').getBoundingClientRect(),q=$('adv').hidden?null:$('adv').getBoundingClientRect();
+  const wide=innerWidth>820,lft=wide&&q?q.right+16:0,ox=wide?innerWidth/2-(lft+p.left)/2:0;
   const bottom=wide?innerHeight-a.top+6:innerHeight-Math.min(a.top,p.top<innerHeight?p.top:innerHeight)+6;
+  freeW=wide?(p.left-lft-24)*pr:0;
   return[ox*pr,Math.max(0,bottom)/2*pr];
 }
 function sizeOut(){const pr=Math.min(devicePixelRatio||1,1.5);out.width=Math.round(innerWidth*pr);out.height=Math.round(innerHeight*pr);draw()}
@@ -497,28 +567,32 @@ function draw(){
   const li=turning?2*a-1:2*s-1, ri=turning?2*a+2:2*s;
   const tl=thick(nl),tr=thick(nr), closedR=!turning&&s===0, closedL=!turning&&s===L;
   const seedL=nl-1, seedR=turning?a+1:s;
-  const k=[li,ri,nl,nr,closedL,closedR,S.weight,S.bind,S.paper,H].join();
+  /* the sheet on top of each pile, and whether the sheets below can be seen (smaller or tracing paper on top) */
+  const jl=nl-1,jr=L-nr,dl=dims(jl),dr=dims(jr),rich=ADV.on;
+  const k=[li,ri,nl,nr,closedL,closedR,S.weight,S.bind,S.paper,H,advVer].join();
   if(k!==lastKey){lastKey=k;
     mL.visible=eL.visible=nl>0; mR.visible=eR.visible=nr>0;
-    if(nl>0){setStatic(mL,-1,tl,seedL,seedL,closedL,0);setEdges(eL,-1,tl,seedL,closedL)}
-    if(nr>0){setStatic(mR,1,tr,seedR,seedR,closedR,0);setEdges(eR,1,tr,seedR,closedR)}
+    if(nl>0){setStatic(mL,-1,tl,seedL,seedL,closedL,0,dl);setEdges(eL,-1,tl,seedL,closedL,dl)}
+    if(nr>0){setStatic(mR,1,tr,seedR,seedR,closedR,0,dr);setEdges(eR,1,tr,seedR,closedR,dr)}
     under.forEach((m,j)=>{const left=j<2,cnt=left?nl:nr,d=(j%2)+1;m.visible=cnt>d;
-      if(m.visible){const sd=left?seedL:seedR;setStatic(m,left?-1:1,left?tl:tr,sd,sd-d*(left?1:-1)+500,left?closedL:closedR,.0008*d);setMap(m.material,tex(-1,left?1:0))}});
+      if(m.visible){const sd=left?seedL:seedR,sj=left?jl-d:jr+d;
+        setStatic(m,left?-1:1,left?tl:tr,sd,sd-d*(left?1:-1)+500,left?closedL:closedR,.0008*d,rich?dims(sj):left?dl:dr);
+        dress(m,m.material,sj,rich?(left?2*sj+1:2*sj):-1,left?1:0)}});
     const mid=Math.floor(L/2);
     staples.visible=S.bind==='staple'&&L>1&&((!turning&&s===mid)||(turning&&(a===mid||a===mid-1)));
     staples.children.forEach(c=>c.scale.y=H/1.38);
   }
   if(turning){
-    const Wt=WEIGHT[S.weight],cover=a===0||a===L-1,stiff=cover?.35:1;
-    leaf.visible=true;setLeaf(view.th,tl,tr,view.curl*Wt.bend*stiff,view.twist*stiff,a);
-    setMap(leaf.material[0],tex(2*a,0));setMap(leaf.material[1],tex(2*a+1,1));
+    const Wt=WEIGHT[S.weight],cover=a===0||a===L-1,stiff=cover?(S.bind==='hard'?.02:.35):1;
+    leaf.visible=true;setLeaf(view.th,tl,tr,view.curl*Wt.bend*stiff,view.twist*stiff,a,dims(a));
+    dress(leaf,leaf.material[0],a,2*a,0);dress(leaf,leaf.material[1],a,2*a+1,1);
     const trans=PAPER[S.paper].opq*Math.sqrt(WEIGHT[S.weight].show/.045),back=view.th<PI/2?1:Math.max(0,1-(view.th-PI/2)*2.5);
-    const glow=S.bgc==='pad'?Math.min(1.1,.95*Math.sin(view.th)*trans):S.look!=='scan'?Math.min(.35,.16*Math.sin(view.th)*back*trans):0;
+    const glow=vellum(a)?0:S.bgc==='pad'?Math.min(1.1,.95*Math.sin(view.th)*trans):S.look!=='scan'?Math.min(.35,.16*Math.sin(view.th)*back*trans):0;
     if(glow){leaf.material[0].emissiveMap=transTex(2*a,2*a+1);leaf.material[1].emissiveMap=transTex(2*a+1,2*a)}
     for(const m of leaf.material)m.emissive.setScalar(glow);
   }else leaf.visible=false;
-  if(nl>0)setMap(mL.material,tex(li,1));
-  if(nr>0)setMap(mR.material,tex(ri,0));
+  if(nl>0)dress(mL,mL.material,jl,li,1);
+  if(nr>0)dress(mR,mR.material,jr,ri,0);
   /* a closed book sits centred; it slides over as the cover opens */
   let shift=0;
   if(!turning)shift=s===0?-W/2:s===L?W/2:0;
@@ -575,17 +649,41 @@ $('bar').addEventListener('input',e=>{
   if(was.paper!==S.paper||was.weight!==S.weight)applyPaper();
   if(was.light!==S.light||was.look!==S.look){lastKey='';newPhoto()}
   $('light').closest('label').hidden=S.look==='scan';$('gcol').closest('label').hidden=S.bgc!=='color';recLabel();
-  if(was.bind!==S.bind)lastKey='';
+  if(was.bind!==S.bind){lastKey='';clearPaper()}
+  if(was.pages!==S.pages&&cur.file){openPdf(cur.file,{title:cur.name,archiveId:cur.archiveId,pdfParts:cur.pdfParts});return}
   if(was.fmt!==S.fmt||was.bgc!==S.bgc||was.light!==S.light||was.look!==S.look||was.gcol!==S.gcol)fit();
   if(was.bind!==S.bind||was.look!==S.look)lastKey='';
   draw();
 });
+
+/* ---------- advanced: the red A opens a list of sheets ---------- */
+const advKey=()=>'bookflip-adv:'+(cur.name||'')+':'+n;
+function loadAdv(){ADV.size={};ADV.paper={};try{const o=JSON.parse(localStorage.getItem(advKey())||'{}');Object.assign(ADV.size,o.size||{});Object.assign(ADV.paper,o.paper||{})}catch(e){}
+  advVer++;if(!$('adv').hidden)renderAdv()}
+function saveAdv(){try{localStorage.setItem(advKey(),JSON.stringify({size:ADV.size,paper:ADV.paper}))}catch(e){}}
+function advChanged(){advVer++;clearPaper();lastKey='';saveAdv();draw()}
+const SIZES=[['book','Book size'],['pdf','As in the PDF'],['A4','A4'],['A5','A5'],['A6','A6']];
+const PAPERS=[['','Paper'],['clear','Tracing paper'],['blue','Tracing, blue'],['pink','Tracing, pink'],['yellow','Tracing, yellow'],['green','Tracing, green'],['grey','Tracing, grey']];
+function sel(opts,val,on){const s=document.createElement('select');for(const [v,t] of opts){const o=document.createElement('option');o.value=v;o.textContent=t;s.append(o)}s.value=val;s.onchange=()=>on(s.value);return s}
+function renderAdv(){
+  const box=$('advList');box.replaceChildren();
+  for(let j=0;j<L;j++){
+    const a=pageMM[2*j]||blockMM,p0=2*j+1,p1=Math.min(n,2*j+2),d=document.createElement('div');d.className='sh';
+    const b=document.createElement('b'),sm=document.createElement('small');b.textContent=`Sheet ${j+1}`;sm.textContent=`${p1>p0?`p. ${p0}–${p1}`:`p. ${p0}`} · ${Math.round(a.w)}×${Math.round(a.h)} mm`;b.append(' ',sm);
+    const r1=document.createElement('label');r1.className='row';r1.append('Size',sel(SIZES,ADV.size[j]||'book',v=>{if(v==='book')delete ADV.size[j];else ADV.size[j]=v;advChanged()}));
+    const r2=document.createElement('label');r2.className='row';r2.append('Paper',sel(PAPERS,ADV.paper[j]||'',v=>{if(!v)delete ADV.paper[j];else ADV.paper[j]=v;advChanged()}));
+    d.append(b,r1,r2);box.append(d);
+  }
+}
+$('advAll').onchange=e=>{const v=e.target.value;e.target.value='';if(!v)return;for(let j=0;j<L;j++){if(v==='book')delete ADV.size[j];else ADV.size[j]=v}renderAdv();advChanged()};
+$('advA').onclick=e=>{e.stopPropagation();ADV.on=!ADV.on;$('advA').setAttribute('aria-pressed',ADV.on);$('adv').hidden=!ADV.on;if(ADV.on)renderAdv();advChanged()};
 
 /* ---------- loading ---------- */
 let cur={};
 function setBook(list,aspect,name,meta={}){
   cur={name,file:meta.file||null,wmm:meta.wmm||Math.round(148),hmm:meta.hmm||Math.round(148*aspect),sample:!!meta.sample,archiveId:meta.archiveId||null,pdfParts:meta.pdfParts||null};
   Q=[];inks=list;n=list.length;L=Math.ceil(n/2);H=W*Math.min(2,Math.max(.5,aspect));
+  blockMM={w:cur.wmm,h:cur.wmm*H/W};pageMM=meta.pageMM||list.map(()=>blockMM);loadAdv();
   clearPaper();lastKey='';view={s:0};tgt=0;held=0;
   $('name').textContent=name;fit();newPhoto();sizeOut();recLabel();
 }
@@ -604,23 +702,29 @@ async function openPdf(file,meta={}){
     const lib=await loadPdfJs();
     const doc=await lib.getDocument({data:new Uint8Array(await file.arrayBuffer()),isEvalSupported:false,disableFontFace:true}).promise;
     const pages=[];for(let i=1;i<=doc.numPages;i++)pages.push(await doc.getPage(i));
-    const wide=p=>{const v=p.getViewport({scale:1});return v.width>v.height*1.15};
-    const units=pages.reduce((s,p)=>s+(wide(p)?2:1),0);
-    const pr=pages[Math.min(1,pages.length-1)],v=pr.getViewport({scale:1});
-    const aspect=wide(pr)?v.height/(v.width/2):v.height/v.width,PT=25.4/72,wmm=Math.round((wide(pr)?v.width/2:v.width)*PT),hmm=Math.round(v.height*PT);
-    sizeFor(units,aspect);
+    /* spreads or single pages: split a page only where it is twice as wide as the single pages beside it */
+    const PT=25.4/72,sz=pages.map(p=>{const v=p.getViewport({scale:1});return{w:v.width*PT,h:v.height*PT}});
+    const minW=Math.min(...sz.map(m=>m.w)),dbl=sz.map(m=>Math.abs(m.w/(2*minW)-1)<.06&&sz.some(o=>Math.abs(o.w-minW)<1&&Math.abs(o.h/m.h-1)<.04));
+    const split=S.pages==='single'?sz.map(()=>false):S.pages==='spreads'?sz.map(m=>m.w>m.h*1.15):dbl.some(Boolean)?dbl:sz.map(m=>m.w/m.h>1.9);
+    const mm=[];sz.forEach((m,i)=>{if(split[i])mm.push({w:m.w/2,h:m.h},{w:m.w/2,h:m.h});else mm.push(m)});
+    /* the book block takes the most common page size */
+    const cnt=new Map();for(const m of mm){const k=Math.round(m.w)+'x'+Math.round(m.h);cnt.set(k,(cnt.get(k)||0)+1)}
+    const [bw,bh]=[...cnt.entries()].sort((a,b)=>b[1]-a[1])[0][0].split('x').map(Number);
+    const aspect=bh/bw,wmm=bw,hmm=bh;
+    sizeFor(mm.length,aspect);const pxmm=PH/bh;
     const list=[];
     for(let i=0;i<pages.length;i++){
       busy.textContent=`Printing page ${i+1} of ${pages.length}`;
-      const p=pages[i],v1=p.getViewport({scale:1}),vp=p.getViewport({scale:PH/v1.height});
+      const p=pages[i],v1=p.getViewport({scale:1}),cap=capA3({w:sz[i].w/(split[i]?2:1),h:sz[i].h});
+      const vp=p.getViewport({scale:Math.min(4,cap.h*pxmm/v1.height)});
       const c=document.createElement('canvas');c.width=Math.round(vp.width);c.height=Math.round(vp.height);
       const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);
       await p.render({canvasContext:x,viewport:vp}).promise;
-      if(wide(p)){const hw=c.width/2;for(const o of [0,hw]){const h=document.createElement('canvas');h.width=Math.round(hw);h.height=c.height;h.getContext('2d').drawImage(c,o,0,hw,c.height,0,0,hw,c.height);list.push(h)}}
+      if(split[i]){const hw=c.width/2;for(const o of [0,hw]){const h=document.createElement('canvas');h.width=Math.round(hw);h.height=c.height;h.getContext('2d').drawImage(c,o,0,hw,c.height,0,0,hw,c.height);list.push(h)}}
       else list.push(c);
       p.cleanup();
     }
-    busy.textContent='';setBook(list,aspect,meta.title||file.name.replace(/\.pdf$/i,''),{file,wmm,hmm,...meta});
+    busy.textContent='';setBook(list,aspect,meta.title||file.name.replace(/\.pdf$/i,''),{file,wmm,hmm,pageMM:mm,...meta});
   }catch(err){busy.textContent='Could not read that PDF';setTimeout(()=>busy.textContent='',3000)}
 }
 $('file').addEventListener('change',e=>{openPdf(e.target.files[0]);e.target.value=''});
@@ -700,6 +804,6 @@ window.BF={
 window.__book={get view(){return view},set view(v){view=v},draw,newPhoto,S,applyPaper,fit,stop(){playing=false;Q.length=0},reset(){lastKey=''}};
 }
 </script>
-<script src="archive.js?v=7f3871ff"></script>
+<script src="archive.js?v=3c3adaef"></script>
 </body>
 </html>

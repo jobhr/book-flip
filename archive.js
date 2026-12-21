@@ -247,7 +247,7 @@ $('aBack').onclick=()=>{if(!A.inspect&&A.view==='stack'&&A.sel!=null){openInspec
 $('aClose').onclick=()=>A.inspect?closeInspect():select(null);
 addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.dataset.mode==='archive'){A.inspect?closeInspect():select(null)}});
 $('aFlip').onclick=async()=>{const r=current();if(!r)return;
-  setMode('flip');BF.apply({paper:r.paper,weight:r.weight,bind:r.cover==='staple'?'staple':'glue'});
+  setMode('flip');BF.apply({paper:r.paper,weight:r.weight,bind:{staple:'staple',swiss:'swiss',hard:'hard',round:'hard'}[r.cover]||'glue'});
   if(r._sample||!(r.pdfId||r.pdfParts)){BF.openSample();return}
   busy('Opening '+r.title);
   try{await BF.open(await fetchPdf(r),{title:r.title,archiveId:r.id,pdfParts:r.pdfParts||[r.pdfId]})}
@@ -401,7 +401,7 @@ const dlg=$('dlg');let editing=null;
 function openDialog(r){
   editing=r||null;const c=BF.cur;
   $('dTitle').value=r?r.title||'':c.name||'';$('dCredit').value=r?r.credit||'':'';$('dDesc').value=r?r.desc||'':'';
-  $('dLink').value=r?r.link||'':'';$('dCover').value=r?r.cover:(BF.S.bind==='staple'&&BF.n<=48?'staple':'soft');
+  $('dLink').value=r?r.link||'':'';$('dCover').value=r?r.cover:({staple:'staple',swiss:'swiss',hard:'hard'}[BF.S.bind]||'soft');
   $('dFinish').value=r?r.finish:'matte';$('dCloth').value=r?.cloth||'#2b3a5b';
   $('dHead').textContent=r?'Edit book':'Add to archive';
   $('dSize').textContent=r?`${r.w_mm} × ${r.h_mm} mm · ${r.pages} pages`:`${c.wmm} × ${c.hmm} mm · ${BF.n} pages · ${BF.S.paper} ${BF.S.weight} g/m²`;
