@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://accounts.google.com/gsi/client 'sha256-YwQwBQEGI3JJbOwwL66VufkE8wpMRyBh03aZmMrcNg4=' 'sha256-g4mTQ320AbAwukiNOoMD0JkCRvgNd37X7d5Y4vpDFVU='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style https://use.typekit.net https://p.typekit.net; font-src https://fonts.gstatic.com https://use.typekit.net data:; img-src 'self' data: blob: https://klbkhuupwwfdnngjeiga.supabase.co; media-src blob:; connect-src 'self' blob: data: https://klbkhuupwwfdnngjeiga.supabase.co wss://klbkhuupwwfdnngjeiga.supabase.co https://accounts.google.com/gsi/; worker-src 'self' blob:; object-src 'none'; frame-src https://accounts.google.com/gsi/; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://accounts.google.com/gsi/client 'sha256-DT30A+FgGLxLg3m+PkHNdbTtAlGG7cuvEJl7Ng0XFVI=' 'sha256-g4mTQ320AbAwukiNOoMD0JkCRvgNd37X7d5Y4vpDFVU='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style https://use.typekit.net https://p.typekit.net; font-src https://fonts.gstatic.com https://use.typekit.net data:; img-src 'self' data: blob: https://klbkhuupwwfdnngjeiga.supabase.co; media-src blob:; connect-src 'self' blob: data: https://klbkhuupwwfdnngjeiga.supabase.co wss://klbkhuupwwfdnngjeiga.supabase.co https://accounts.google.com/gsi/; worker-src 'self' blob:; object-src 'none'; frame-src https://accounts.google.com/gsi/; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Book flip</title>
@@ -105,6 +105,32 @@ body[data-mode=archive] #advA,body[data-mode=archive] #adv{display:none}
     <button id="advAllBtn" type="button">Select all sheets</button></div>
   <div id="advList" aria-label="Sheets — click, shift-click or cmd-click"></div>
 </section>
+<section id="viewer" hidden aria-label="Book viewer">
+  <header><h1 id="vTitle"></h1><p id="vMeta"></p></header>
+  <button id="vClose" class="L" type="button">Close</button>
+  <nav id="vNav"><button id="vPrev" class="L" type="button" aria-label="Previous page">←</button><input id="vSlide" type="range" min="0" max="1" step="1" value="0" aria-label="Page"><span id="vPage"></span><button id="vNext" class="L" type="button" aria-label="Next page">→</button>
+    <span class="vSep"></span><button id="vOut" class="L" type="button" aria-label="Zoom out">−</button><span id="vZoom"></span><button id="vIn" class="L" type="button" aria-label="Zoom in">+</button><button id="vFit" class="L" type="button">Fit</button></nav>
+</section>
+<style>
+#viewer{position:fixed;inset:0;z-index:5;pointer-events:none}
+#viewer[hidden]{display:none}
+#viewer>*{pointer-events:auto}
+#viewer header{position:absolute;left:30px;top:22px;right:140px}
+#vTitle{font:500 34px/1.1 var(--ff);margin:0;color:var(--ink);overflow-wrap:anywhere}
+#vMeta{font-size:15px;color:var(--mut);margin:6px 0 0}
+#vClose{position:absolute;right:30px;top:26px;font-size:20px;background:none;border:0;color:var(--ink);cursor:pointer}
+#vNav{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);display:flex;align-items:center;gap:14px;padding:6px 18px;border-radius:999px;background:color-mix(in srgb,var(--bg,#f3c9cf) 88%,transparent);font-size:17px;color:var(--ink);white-space:nowrap}
+#vNav button{background:none;border:0;color:var(--ink);font:500 20px var(--ff);cursor:pointer;padding:4px 6px}
+#vNav #vFit{font-size:15px}
+#vSlide{width:min(34vw,360px);accent-color:#e0281e}
+#vPage{min-width:92px;text-align:center;font-variant-numeric:tabular-nums}
+#vZoom{min-width:52px;text-align:center;font-size:13px;color:var(--mut);font-variant-numeric:tabular-nums}
+.vSep{width:1px;height:20px;background:color-mix(in srgb,var(--ink) 25%,transparent)}
+body[data-mode=view] #bar,body[data-mode=view] .acts,body[data-mode=view] #advA,body[data-mode=view] #adv,body[data-mode=view] #tabs,body[data-mode=view] #name{display:none!important}
+body[data-mode=view] #out{cursor:zoom-in;touch-action:none}
+@media(max-width:820px){#viewer header{left:16px;top:16px;right:90px}#vTitle{font-size:24px}#vClose{right:16px;top:18px}
+  #vNav{left:12px;right:12px;transform:none;bottom:16px;flex-wrap:wrap;justify-content:center;gap:8px 10px}#vSlide{width:100%;order:-1}.vSep{display:none}}
+</style>
 <div id="drop">Drop a PDF</div>
 <div id="busy" class="chip" role="status"></div>
 <div class="acts"><nav class="chip">
@@ -175,14 +201,28 @@ input[type=range]::-moz-range-thumb{width:11px;height:11px;border-radius:50%;bac
 body[data-mode=archive] #out,body[data-mode=archive] .acts,body[data-mode=archive] #bar{display:none}
 #arch canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 #ring3d{z-index:1}#shelf2d{z-index:1}
+#shelfRow{position:fixed;left:0;right:0;bottom:92px;z-index:1;overflow-x:auto;overflow-y:hidden;padding:60px 24px 34px;scrollbar-width:none}
+#shelfRow[hidden]{display:none}#shelfRow::-webkit-scrollbar{display:none}
+#shelfRow .sr{position:relative;display:flex;align-items:flex-end;gap:1px;width:max-content;margin:0 auto;padding:0 26px;perspective:1400px}
+/* the board: a top face in light and a front edge in shade, with the shadow it throws */
+#shelfRow .sr::before{content:'';position:absolute;left:0;right:0;bottom:-12px;height:12px;background:linear-gradient(#fff6,#0000 40%),color-mix(in srgb,var(--bg,#f3c9cf) 80%,#000);box-shadow:0 18px 24px -10px rgba(0,0,0,.35)}
+#shelfRow .sr::after{content:'';position:absolute;left:0;right:0;bottom:0;height:18px;background:linear-gradient(to top,rgba(0,0,0,.14),transparent);pointer-events:none}
+#shelfRow .sp{position:relative;flex:none;border:0;padding:0;background:none;cursor:pointer;transform-origin:50% 100%;transition:transform .14s cubic-bezier(.2,.8,.2,1);box-shadow:3px 0 6px -2px rgba(0,0,0,.35)}
+#shelfRow .sp canvas{position:static!important;display:block;inset:auto!important}
+/* a round spine catches light on one side */
+#shelfRow .sp::after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(0,0,0,.22),rgba(255,255,255,.16) 28%,rgba(255,255,255,0) 55%,rgba(0,0,0,.18))}
+#shelfRow .sp:hover,#shelfRow .sp:focus-visible{transform:translateY(-16px) rotateY(-14deg);outline:none;z-index:2}
+#shelfRow .sp:focus-visible{box-shadow:0 0 0 2px #e0281e}
+#arch.inspecting #shelfRow{visibility:hidden}
 #arch.shelf #ring3d{display:none}#arch.shelf.inspecting #ring3d{display:block;z-index:2;background:rgba(0,0,0,.28)}
 #asample{position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:3;padding:6px 12px;font-size:13px}
 #ainfo{position:fixed;left:14px;top:70px;width:300px;max-height:calc(100% - 160px);overflow:auto;z-index:4;padding:16px 18px;font-size:14px}
 #ainfo h2{font:500 26px/1.05 var(--ff);margin:0 0 6px;letter-spacing:-.01em}
-#aMeta{color:var(--mut);margin:0 0 10px}#aDesc{margin:0 0 10px;white-space:pre-line}#aLinks a{color:var(--ink)}
+#aBy{margin:0 0 4px;font-size:15px}#aBy[hidden]{display:none}#aMeta{color:var(--mut);margin:0 0 10px}#aDesc{margin:0 0 10px;white-space:pre-line}#aLinks a{color:var(--ink)}
 #ainfo nav{display:flex;flex-wrap:wrap;gap:0 16px;margin-top:6px}
-#alist{position:fixed;right:14px;top:14px;bottom:80px;width:min(330px,calc(100% - 28px));overflow:auto;z-index:4;display:flex;flex-direction:column;align-items:flex-end;gap:3px}
-#alist .row{display:flex;gap:8px;justify-content:space-between;width:100%;border:0;cursor:pointer;font:500 13px/1 var(--ff);text-transform:uppercase;padding:8px 10px;text-align:left;min-height:34px;align-items:center}
+#alist{position:fixed;right:14px;top:84px;bottom:80px;width:min(460px,calc(100% - 28px));overflow:auto;z-index:4;display:flex;flex-direction:column;align-items:flex-end;gap:3px}
+#alist .row{display:grid;grid-template-columns:1fr auto;gap:2px 12px;width:100%;border:0;cursor:pointer;font:500 17px/1.15 var(--ff);padding:12px 14px;text-align:left;min-height:52px;align-items:center;border-radius:4px}
+#alist .row small{grid-column:1/-1;font-size:13px;opacity:.75}
 #alist .row.on{outline:2px solid var(--ink);outline-offset:-2px}
 .aacts{position:fixed;left:0;right:0;bottom:14px;display:flex;justify-content:center;z-index:5;pointer-events:none}
 .aacts nav{pointer-events:auto;display:flex;gap:0 20px;padding:0 16px}
@@ -206,7 +246,7 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
   <canvas id="shelf2d" hidden aria-label="Archive, spines on a shelf"></canvas>
   <div id="asample" class="chip" hidden>Samples</div>
   <aside id="ainfo" class="chip" hidden>
-    <h2 id="aTitle"></h2><p id="aMeta"></p><p id="aDesc"></p><div id="aLinks"></div>
+    <h2 id="aTitle"></h2><p id="aBy"></p><p id="aMeta"></p><p id="aDesc"></p><div id="aLinks"></div>
     <nav><button class="L k" id="aFlip">Flip through</button><button class="L" id="aBack">Back cover</button><button class="L" id="aEdit">Edit</button><button class="L" id="aSave">Save image</button><button class="L" id="aDel">Remove</button><button class="L" id="aClose">Close</button></nav>
   </aside>
   <div id="alist" hidden></div>
@@ -230,7 +270,7 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
   <div class="end"><button type="button" class="L" id="dCancel">Cancel</button><button type="submit" class="L k">Save</button></div>
 </form></dialog>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js" integrity="sha384-rwykjmWNwVxboyFmvK9OXN0wj9hnMHA2aAHtits54DuACyCq0M2PrSNxhRb+hvXT" crossorigin="anonymous"></script>
-<script src="supa.js?v=eb87d682"></script>
+<script src="supa.js?v=5f984dc2"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" integrity="sha384-CI3ELBVUz9XQO+97x6nwMDPosPR5XvsxW2ua7N1Xeygeh1IxtgqtCkGfQY9WWdHu" crossorigin="anonymous"></script>
 <script>
 {
@@ -299,7 +339,7 @@ const floor=new T.Mesh(new T.PlaneGeometry(40,40),new T.MeshStandardMaterial({ro
 floor.position.z=-.0012;floor.receiveShadow=true;floor.rotation.z=rnd(.06);scene.add(floor);
 /* text and controls take the contrast of the ground they sit on */
 function setInk(){
-  const g={black:'#0b0b0b',paper:'#e6e6e3',pink:'#f3c9cf',pad:'#ffffff',clear:'#e8e8e6',color:S.gcol}[S.bgc]||'#0b0b0b';
+  const g={black:'#0b0b0b',paper:'#e6e6e3',pink:'#ecdcdb',pad:'#ffffff',clear:'#e8e8e6',color:S.gcol}[S.bgc]||'#0b0b0b';
   const c=[1,3,5].map(i=>parseInt(g.slice(i,i+2),16)/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4),L=.2126*c[0]+.7152*c[1]+.0722*c[2];
   document.documentElement.classList.toggle('dark',L<.18);document.documentElement.style.setProperty('--bg',g);
 }
@@ -590,6 +630,7 @@ function fit(){
   key.position.set(...L_.p);key.angle=L_.a;key.penumbra=L_.pen;key.intensity=L_.i;key.shadow.radius=L_.r;key.color.setHex(L_.c);hemi.intensity=L_.h;hemi.color.setHex(L_.hs);
   document.body.classList.toggle('check',S.bgc==='clear');setInk();
 }
+const VIEW={on:false,z:1,px:0,py:0,saved:null,prev:null,restore:false,onClose:null};
 function frameCam(w,h,ox,oy,margin){
   const scan=S.look==='scan',fw=Math.max(50,ox&&freeW?freeW:w-2*Math.abs(ox)),fh=Math.max(50,h-2*oy),asp=fw/fh;
   const longT=Math.tan((scan?3.5:28)*PI/180),tv=asp<1?longT:longT/asp,th=tv*asp;
@@ -598,7 +639,8 @@ function frameCam(w,h,ox,oy,margin){
   const d_=baseD;
   cam.position.set(ph.cx,ph.cy,d_);cam.lookAt(0,0,0);
   cam.near=Math.max(.05,d_-3);cam.far=d_+3;
-  if(ox||oy)cam.setViewOffset(w,h,ox,oy,w,h);else cam.clearViewOffset();
+  const z=VIEW.on?VIEW.z:1;
+  if(z>1||ox||oy){const fw_=w*z,fh_=h*z;cam.setViewOffset(fw_,fh_,(fw_-w)/2+ox*z+VIEW.px*fw_,(fh_-h)/2+oy*z+VIEW.py*fh_,w,h)}else cam.clearViewOffset();
   cam.updateProjectionMatrix();
 }
 /* keep the booklet centred in the part of the screen the panel and buttons leave free */
@@ -667,7 +709,7 @@ function renderTo(c,x,ss,ox,oy,margin){
 const tilt={x:rnd(.035),y:rnd(.035)};
 let ph={};
 function newPhoto(){
-  const k=S.look==='scan'?0:.35;
+  const k=S.look==='scan'||VIEW.on?0:.35;
   ph={jx:rnd(.012*k),jy:rnd(.012*k),jr:rnd(.009*k),cx:(tilt.x+rnd(.02))*k,cy:(tilt.y+rnd(.02))*k,exp:.98+rnd(.05*k),
       gx:Math.random()*512|0,gy:Math.random()*512|0,tint:`rgb(${128+rnd(14*k)|0},128,${128+rnd(14*k)|0})`};
 }
@@ -736,7 +778,8 @@ function draw(){
   book.position.set(ph.jx+shift,ph.jy,0);book.rotation.z=ph.jr;
   const pad=S.bgc==='pad',clear=S.bgc==='clear';R.setClearColor(BG[S.bgc],pad||clear?0:1);ground.visible=clear;setFloor();contact.visible=clear||floor.visible;
   R.toneMappingExposure=ph.exp*1.12*(pad?.8:1);
-  const [ox,oy]=freeOffset(out.width/innerWidth);renderTo(out,octx,1,ox,oy,1.12);
+  if(VIEW.on){renderTo(out,octx,1,0,Math.round(14*out.width/innerWidth),1.0);viewUI()}
+  else{const [ox,oy]=freeOffset(out.width/innerWidth);renderTo(out,octx,1,ox,oy,1.12)}
   if(rec||wantExp){renderTo(exp,ectx,SS,0,0,1);wantExp=false}
   prune(Math.min(li,2*(a||0)),Math.max(ri,2*(a||0)+1));
 }
@@ -957,11 +1000,59 @@ setBook(sample(),1.38,'sample book',{sample:true,wmm:148,hmm:204});
 tick();
 window.BF={
   get cur(){return cur},get n(){return n},paper:i=>paperFor(i),S,
-  apply(o){for(const k of ['paper','weight','bind'])if(o[k]!=null&&k in S)S[k]=String(o[k]);writeUI();readUI();applyPaper();fit()},
+  apply(o){const ok={paper:PAPER,weight:WEIGHT,bind:BIND};for(const k of ['paper','weight','bind'])if(o[k]!=null&&String(o[k]) in ok[k])S[k]=String(o[k]);writeUI();readUI();applyPaper();fit()},
   open(file,meta){$('play').textContent='Pause';playing=true;return openPdf(file,meta)},
   openSample(){setBook(sample(),1.38,'sample book',{sample:true,wmm:148,hmm:204})},
-  show(){fit();sizeOut()}
+  show(){fit();sizeOut();if(VIEW.restore){VIEW.restore=false;const p=VIEW.prev;VIEW.prev=null;
+    if(p&&p.file)openPdf(p.file,{title:p.name,archiveId:p.archiveId,pdfParts:p.pdfParts});else setBook(sample(),1.38,'sample book',{sample:true,wmm:148,hmm:204})}},
+  /* a separate page for looking at one archived book closely: no settings, steady camera, zoom and pan */
+  async view(file,info,onClose){
+    if(!VIEW.on){VIEW.saved={...S};VIEW.prev=cur.sample?null:{file:cur.file,name:cur.name,archiveId:cur.archiveId,pdfParts:cur.pdfParts}}
+    VIEW.on=true;VIEW.onClose=onClose;VIEW.z=1;VIEW.px=VIEW.py=0;
+    const ok={paper:PAPER,weight:WEIGHT,bind:BIND};for(const k of ['paper','weight','bind']){const v=info.settings&&info.settings[k]!=null?String(info.settings[k]):null;if(v&&v in ok[k])S[k]=v}
+    if(S.look!=='scan')S.look='photo';writeUI();applyPaper();
+    document.body.dataset.mode='view';$('viewer').hidden=false;$('vTitle').textContent=info.title||'Untitled';$('vMeta').textContent=info.meta||'';
+    playing=false;$('play').textContent='Play';Q=[];
+    await openPdf(file,{title:info.title,archiveId:info.archiveId,pdfParts:info.pdfParts});
+    playing=false;$('play').textContent='Play';Q=[];view={s:0};tgt=0;held=0;newPhoto();fit();sizeOut();lastKey='';draw();
+  },
+  closeView(){if(!VIEW.on)return;VIEW.on=false;$('viewer').hidden=true;Object.assign(S,VIEW.saved);writeUI();applyPaper();VIEW.restore=true;
+    const f=VIEW.onClose;VIEW.onClose=null;newPhoto();if(f)f()}
 };
+/* ---------- viewer controls (after the Internet Archive BookReader: pages slider, arrows, zoom, keys, swipe, pinch) ---------- */
+function viewUI(){const sl=$('vSlide');sl.max=L;if(document.activeElement!==sl)sl.value=tgt;
+  const s_=tgt;$('vPage').textContent=s_===0?'Cover':s_===L?'Back':`${2*s_}–${Math.min(n,2*s_+1)} / ${n}`;
+  $('vZoom').textContent=Math.round(VIEW.z*100)+' %'}
+function vClamp(){const m=(VIEW.z-1)/(2*VIEW.z);VIEW.px=Math.max(-m,Math.min(m,VIEW.px));VIEW.py=Math.max(-m,Math.min(m,VIEW.py))}
+function vZoom(nz,cx=innerWidth/2,cy=innerHeight/2){nz=Math.max(1,Math.min(6,nz));const z=VIEW.z,us=cx/innerWidth-.5,vs=cy/innerHeight-.5;
+  const F=(1-1/z)/2+VIEW.px+(us+.5)/z,G=(1-1/z)/2+VIEW.py+(vs+.5)/z;VIEW.z=nz;VIEW.px=F-(1-1/nz)/2-(us+.5)/nz;VIEW.py=G-(1-1/nz)/2-(vs+.5)/nz;vClamp();lastKey='';draw()}
+function vJump(k){k=Math.max(0,Math.min(L,k|0));Q=[];view={s:k};tgt=k;held=0;lastKey='';draw()}
+function vStep(d){if(Q.length)return;playing=false;go(d)}
+$('vPrev').onclick=e=>{e.stopPropagation();vStep(-1)};$('vNext').onclick=e=>{e.stopPropagation();vStep(1)};
+$('vSlide').oninput=e=>vJump(+e.target.value);
+$('vIn').onclick=e=>{e.stopPropagation();vZoom(VIEW.z*1.5)};$('vOut').onclick=e=>{e.stopPropagation();vZoom(VIEW.z/1.5)};
+$('vFit').onclick=e=>{e.stopPropagation();VIEW.z=1;VIEW.px=VIEW.py=0;lastKey='';draw()};
+$('vClose').onclick=e=>{e.stopPropagation();BF.closeView()};
+addEventListener('keydown',e=>{if(!VIEW.on||e.target.closest('input,select,textarea'))return;
+  const k=e.key;if(k==='ArrowRight'){e.preventDefault();e.stopImmediatePropagation();vStep(1)}else if(k==='ArrowLeft'){e.preventDefault();e.stopImmediatePropagation();vStep(-1)}
+  else if(k==='+'||k==='='){vZoom(VIEW.z*1.5)}else if(k==='-'){vZoom(VIEW.z/1.5)}else if(k==='0'){$('vFit').click()}else if(k==='Escape'){e.stopImmediatePropagation();BF.closeView()}
+  else if(k===' '){e.preventDefault();e.stopImmediatePropagation()}},true);
+{const pts=new Map();let g=null;
+ out.addEventListener('pointerdown',e=>{if(!VIEW.on)return;out.setPointerCapture(e.pointerId);pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+   if(pts.size===1)g={x:e.clientX,y:e.clientY,px:VIEW.px,py:VIEW.py,moved:0,t:performance.now()};
+   if(pts.size===2){const [a,b]=[...pts.values()];g={pinch:Math.hypot(a.x-b.x,a.y-b.y),z:VIEW.z,moved:99}}});
+ out.addEventListener('pointermove',e=>{if(!VIEW.on||!pts.has(e.pointerId)||!g)return;pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+   if(g.pinch&&pts.size===2){const [a,b]=[...pts.values()];vZoom(g.z*Math.hypot(a.x-b.x,a.y-b.y)/g.pinch,(a.x+b.x)/2,(a.y+b.y)/2);return}
+   const dx=e.clientX-g.x,dy=e.clientY-g.y;g.moved=Math.max(g.moved,Math.hypot(dx,dy));
+   if(VIEW.z>1){VIEW.px=g.px-dx/innerWidth/VIEW.z;VIEW.py=g.py-dy/innerHeight/VIEW.z;vClamp();lastKey='';draw()}});
+ const up=e=>{if(!VIEW.on||!pts.has(e.pointerId))return;pts.delete(e.pointerId);if(pts.size)return;const q=g;g=null;if(!q||q.pinch)return;
+   const dx=e.clientX-q.x;if(VIEW.z===1&&Math.abs(dx)>50&&performance.now()-q.t<700){vStep(dx<0?1:-1);q.moved=99}
+   out.dataset.drag=q.moved>6?'1':''};
+ out.addEventListener('pointerup',up);out.addEventListener('pointercancel',up);
+ out.addEventListener('wheel',e=>{if(!VIEW.on)return;e.preventDefault();vZoom(VIEW.z*Math.exp(-e.deltaY*.0025),e.clientX,e.clientY)},{passive:false});
+ out.addEventListener('dblclick',e=>{if(!VIEW.on)return;e.preventDefault();VIEW.z>1?$('vFit').click():vZoom(2.5,e.clientX,e.clientY)});
+ out.addEventListener('click',e=>{if(!VIEW.on)return;e.stopImmediatePropagation();if(out.dataset.drag==='1'){out.dataset.drag='';return}
+   if(VIEW.z===1&&e.detail===1)vStep(e.clientX<innerWidth/2?-1:1)},true)}
 window.__book={get view(){return view},set view(v){view=v},draw,newPhoto,S,applyPaper,fit,stop(){playing=false;Q.length=0},reset(){lastKey=''}};
 }
 </script>
@@ -1008,6 +1099,6 @@ addEventListener('resize',close);document.addEventListener('scroll',e=>{if(menu&
 .pmenu .pm-g{padding:6px 16px 2px 10px;font-size:11px;font-weight:600;opacity:.75}
 </style>
 
-<script src="archive.js?v=3c3adaef"></script>
+<script src="archive.js?v=dae23f17"></script>
 </body>
 </html>

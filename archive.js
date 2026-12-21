@@ -131,14 +131,14 @@ function buildBook(r,lying){
 
 /* ---------- renderer for ring and inspect ---------- */
 const cv=$('ring3d'),R3=new T.WebGLRenderer({canvas:cv,antialias:true,alpha:true});
-R3.outputEncoding=T.sRGBEncoding;R3.toneMapping=T.ACESFilmicToneMapping;R3.toneMappingExposure=1.05;R3.shadowMap.enabled=true;R3.shadowMap.type=T.PCFSoftShadowMap;
+R3.outputEncoding=T.sRGBEncoding;R3.toneMapping=T.ACESFilmicToneMapping;R3.toneMappingExposure=1.05;R3.shadowMap.enabled=true;R3.shadowMap.type=T.VSMShadowMap;
 const scene=new T.Scene(),cam=new T.PerspectiveCamera(30,1,.05,300);
 {const pm=new T.PMREMGenerator(R3),es=new T.Scene();es.add(new T.Mesh(new T.BoxGeometry(30,30,30),new T.MeshBasicMaterial({color:0x151515,side:T.BackSide})));
   const sb=new T.Mesh(new T.PlaneGeometry(8,6),new T.MeshBasicMaterial({color:new T.Color(3,3,3),side:T.DoubleSide}));sb.position.set(-6,8,6);sb.lookAt(0,0,0);es.add(sb);
   scene.environment=pm.fromScene(es,.02).texture;pm.dispose()}
 scene.add(new T.HemisphereLight(0xffffff,0x202020,.55));
-const key=new T.DirectionalLight(0xfff4e6,1.1);key.position.set(-6,14,10);key.castShadow=true;key.shadow.mapSize.set(2048,2048);
-Object.assign(key.shadow.camera,{left:-14,right:14,top:14,bottom:-14,near:1,far:60});key.shadow.radius=6;key.shadow.bias=-.0004;scene.add(key);
+const key=new T.DirectionalLight(0xfff4e6,1.1);key.position.set(-3,24,8);key.castShadow=true;key.shadow.mapSize.set(2048,2048);
+Object.assign(key.shadow.camera,{left:-14,right:14,top:14,bottom:-14,near:1,far:60});key.shadow.radius=14;key.shadow.bias=-.0004;scene.add(key);
 const floor=new T.Mesh(new T.PlaneGeometry(80,80),new T.ShadowMaterial({opacity:.28}));floor.rotation.x=-PI/2;floor.receiveShadow=true;scene.add(floor);
 const ring=new T.Group();scene.add(ring);
 const solo=new T.Group();scene.add(solo);
@@ -231,7 +231,7 @@ function showInfo(r){
   const box=$('ainfo');if(!r){box.hidden=true;return}box.hidden=false;
   $('aTitle').textContent=r.title||'Untitled';
   const bits=[r.credit,`${r.w_mm} × ${r.h_mm} mm`,`${r.pages||'?'} pages`,COVER[r.cover]||'',FINISH[r.finish]||''].filter(Boolean);
-  $('aMeta').textContent=bits.join('  ·  ');
+  $('aMeta').textContent=bits.join('  ·  ');$('aBy').textContent=r.by?'by '+r.by:'';$('aBy').hidden=!r.by;
   $('aDesc').textContent=r.desc||'';$('aDesc').hidden=!r.desc;
   const L=$('aLinks');L.replaceChildren();if(r.link&&/^https:\/\//.test(r.link)){const a=document.createElement('a');a.href=r.link;a.target='_blank';a.rel='noopener';a.textContent=r.linkText||r.link.replace(/^https:\/\//,'');L.append(a)}
   $('aEdit').hidden=$('aDel').hidden=!(A.assets&&!r._sample&&r.owner&&r.owner===window.__me);$('aDel').textContent='Remove';$('aDel').dataset.armed='';
@@ -246,12 +246,14 @@ function closeInspect(){A.inspect=null;solo.clear();showInfo(A.sel!=null&&A.view
 $('aBack').onclick=()=>{if(!A.inspect&&A.view==='stack'&&A.sel!=null){openInspect(A.sel);Object.assign(A.inspect,{rot:0,vel:0})}const b=A.inspect||null;if(b){b.target=Math.round(b.rot/PI)*PI+PI;b.snap=true;b.vel=0}else if(A.sel!=null){const u=books3d[A.sel].userData;u.turn=u.turn>PI/2?0:PI}};
 $('aClose').onclick=()=>A.inspect?closeInspect():select(null);
 addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.dataset.mode==='archive'){A.inspect?closeInspect():select(null)}});
+/* Flip through opens its own page for looking closely, it does not touch the Flip settings */
 $('aFlip').onclick=async()=>{const r=current();if(!r)return;
-  setMode('flip');BF.apply({paper:r.paper,weight:r.weight,bind:{staple:'staple',swiss:'swiss',hard:'hard',round:'hard'}[r.cover]||'glue'});
-  if(r._sample||!(r.pdfId||r.pdfParts)){BF.openSample();return}
-  busy('Opening '+r.title);
-  try{await BF.open(await fetchPdf(r),{title:r.title,archiveId:r.id,pdfParts:r.pdfParts||[r.pdfId]})}
-  catch(err){busy('Could not open this PDF',3000)}};
+  if(r._sample||!(r.pdfId||(r.pdfParts&&r.pdfParts.length))){busy('This book has no PDF',3000);return}
+  busy('Opening '+(r.title||'book'));
+  try{const f=await fetchPdf(r);$('arch').hidden=true;shelfRun=false;
+    await BF.view(f,{title:r.title,meta:[r.by?'by '+r.by:'',$('aMeta').textContent].filter(Boolean).join('  ·  '),archiveId:r.id,pdfParts:r.pdfParts||[r.pdfId],
+      settings:{paper:r.paper,weight:r.weight,bind:{staple:'staple',swiss:'swiss',hard:'hard',round:'hard'}[r.cover]||'glue'}},()=>setMode('archive'))}
+  catch(err){busy('Could not open this PDF',3000);if(document.body.dataset.mode==='view')BF.closeView()}};
 
 /* ---------- save a cut-out picture of the book (PNG, transparent, with its shadow) ---------- */
 let dlA=null;(async()=>{try{dlA=await window.claude?.use?.('downloads')}catch(e){}})();
@@ -274,69 +276,41 @@ $('aSave').onclick=saveImage;
 function renderList(){
   const L=$('alist');L.replaceChildren();
   A.books.forEach((r,i)=>{const b=document.createElement('button');b.className='row';b.style.background=r.color||'#ddd';b.style.color=ink(r.color||'#ddd');
-    const t=document.createElement('span');t.textContent=r.title||'Untitled';const m=document.createElement('span');m.textContent=`${r.w_mm}×${r.h_mm}mm`;
-    b.append(t,m);b.onclick=()=>{if(A.view!=='shelf')select(i);else openInspect(i)};L.append(b)});
+    const t=document.createElement('span');t.textContent=r.title||'Untitled';const m=document.createElement('span');m.textContent=`${r.w_mm} × ${r.h_mm} mm`;
+    const by=document.createElement('small');by.textContent=[r.by?'by '+r.by:'',`${r.pages||'?'} pages`].filter(Boolean).join('  ·  ');b.append(t,m,by);b.onclick=()=>{if(A.view!=='shelf')select(i);else openInspect(i)};L.append(b)});
   markList();
 }
 function markList(){[...$('alist').children].forEach((b,i)=>b.classList.toggle('on',i===A.sel))}
 $('aList').onclick=()=>{A.list=!A.list;$('alist').hidden=!A.list;$('aList').classList.toggle('on',A.list)};
 
-/* ---------- shelf: spines fall in, settle and can be thrown ---------- */
-const sc=$('shelf2d'),sx=sc.getContext('2d');let M=null,eng=null,bodies=[],mc=null,shelfRun=false,spineImgs=[],floorY=0,ends=[];
-function loadMatter(){return window.Matter?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/matter-js/0.19.0/matter.min.js';s.crossOrigin='anonymous';s.integrity='sha384-OqQP3UcU7efkEYDRjGmQou2uEvzGFGRtwdYXTjnupeB9cWogSgQ4BOhyklFBYbBR';s.onload=ok;s.onerror=no;document.body.append(s)})}
-async function buildShelf(){
-  try{await loadMatter()}catch(e){busy('Shelf could not load',3000);return}
-  M=Matter;const pr=Math.min(devicePixelRatio||1,2),W=innerWidth,H=innerHeight;sc.width=W*pr;sc.height=H*pr;sx.setTransform(pr,0,0,pr,0,0);
-  if(eng){M.Engine.clear(eng)}eng=M.Engine.create({gravity:{y:1.1}});
-  floorY=H-96;const maxH=Math.max(...A.books.map(r=>r.h_mm),1);
-  let k=(floorY-60)*.9/maxH;const total=A.books.reduce((s,r)=>s+Math.max(6,thickMM(r)*k),0);if(total>W*.86)k*=W*.86/total;
-  const st={isStatic:true,friction:1};
-  M.Composite.add(eng.world,[M.Bodies.rectangle(W/2,floorY+50,W*3,100,st),M.Bodies.rectangle(-50,H/2,100,H*3,st),M.Bodies.rectangle(W+50,H/2,100,H*3,st)]);
-  spineImgs=A.books.map(spineCanvas);bodies=[];
-  /* books stand in a row between two bookends, in a new order each visit */
-  const order=A.books.map((_,i)=>i).sort(()=>Math.random()-.5),ws=order.map(i=>Math.max(6,thickMM(A.books[i])*k)),gap=1.5;
-  const rowW=ws.reduce((s,w)=>s+w+gap,0),slack=Math.max(24,rowW*.1),x0=W/2-(rowW+slack)/2;
-  ends=[x0-5,x0+rowW+slack+5];const endH=Math.min(140,(floorY-60)*.3);
-  M.Composite.add(eng.world,ends.map(x=>M.Bodies.rectangle(x,floorY-endH/2,10,endH,st)));
-  let cx=x0+slack*.3;
-  order.forEach((i,j)=>{const bw=ws[j],slot=cx+bw/2;cx+=bw+gap;setTimeout(()=>{if(!eng)return;const r=A.books[i],bh=r.h_mm*k;
-    const b=M.Bodies.rectangle(slot,-bh/2-20-j*6,bw,bh,{angle:rnd(.03),friction:.9,frictionStatic:1,restitution:.02,density:.002,chamfer:{radius:Math.min(2,bw/3)}});
-    M.Body.setInertia(b,b.inertia*12);
-    b.plugin={i,bw,bh};bodies.push(b);M.Composite.add(eng.world,b)},j*110)});
-  if(mc)M.Composite.remove(eng.world,mc);
-  const mouse=M.Mouse.create(sc);mouse.pixelRatio=1;mc=M.MouseConstraint.create(eng,{mouse,constraint:{stiffness:.2,render:{visible:false}}});M.Composite.add(eng.world,mc);
-  shelfRun=true;
+/* ---------- shelf: all spines stand in one row at once, like the Stripe Press shelf.
+   Hover lifts a book a little, a click pulls it out into the close look. No physics, no waiting. ---------- */
+const sc=$('shelf2d');let shelfRun=false;
+const shelfRow=document.createElement('div');shelfRow.id='shelfRow';shelfRow.hidden=true;shelfRow.setAttribute('role','list');sc.after(shelfRow);
+function buildShelf(){
+  shelfRow.replaceChildren();if(!A.books.length){shelfRow.hidden=true;return}
+  const maxH=Math.max(...A.books.map(r=>r.h_mm),1),avail=Math.max(160,innerHeight-260),k=Math.min(avail/maxH,3.2);
+  const order=A.books.map((_,i)=>i).sort((a,b)=>(A.books[a].created||0)-(A.books[b].created||0));
+  const inner=document.createElement('div');inner.className='sr';
+  for(const i of order){const r=A.books[i],w=Math.max(8,thickMM(r)*k),h=r.h_mm*k,b=document.createElement('button');
+    b.type='button';b.className='sp';b.style.width=w+'px';b.style.height=h+'px';b.title=(r.title||'Untitled')+(r.by?' · '+r.by:'');b.setAttribute('aria-label',b.title);
+    const c=spineCanvas(r);c.style.width=w+'px';c.style.height=h+'px';b.append(c);
+    b.onclick=e=>{e.stopPropagation();openInspect(i)};inner.append(b)}
+  shelfRow.append(inner);shelfRow.hidden=false;shelfRun=true;
 }
 function shelfWake(){}
-let downAt=null;
-sc.addEventListener('pointerdown',e=>{downAt={x:e.clientX,y:e.clientY,t:performance.now()}});
-sc.addEventListener('pointerup',e=>{if(!downAt||!M)return;const d=Math.hypot(e.clientX-downAt.x,e.clientY-downAt.y),dt=performance.now()-downAt.t;downAt=null;
-  if(d<5&&dt<350){const b=M.Query.point(bodies,{x:e.clientX,y:e.clientY})[0];if(b)openInspect(b.plugin.i)}});
-sc.addEventListener('pointermove',e=>{if(!M)return;sc.style.cursor=M.Query.point(bodies,{x:e.clientX,y:e.clientY}).length?'grab':'default'});
-function shelfLoop(){
-  requestAnimationFrame(shelfLoop);
-  if(!shelfRun||document.body.dataset.mode!=='archive'||A.view!=='shelf')return;
-  M.Engine.update(eng,1000/60);
-  const W=innerWidth,H=innerHeight;sx.clearRect(0,0,W,H);
-  /* the shelf board and its shadow */
-  sx.fillStyle='rgba(0,0,0,.18)';sx.fillRect(0,floorY,W,2);const g=sx.createLinearGradient(0,floorY,0,floorY+40);g.addColorStop(0,'rgba(0,0,0,.22)');g.addColorStop(1,'rgba(0,0,0,0)');sx.fillStyle=g;sx.fillRect(0,floorY+2,W,40);
-  const eh=Math.min(140,(floorY-60)*.3);sx.fillStyle='#3a3a3a';ends.forEach((x,j)=>{sx.fillRect(x-5,floorY-eh,10,eh);sx.fillRect(j?x-5:x-5-34,floorY-3,44,3)});
-  for(const b of bodies){const img=spineImgs[b.plugin.i],{bw,bh}=b.plugin;
-    sx.save();sx.translate(b.position.x,b.position.y);sx.rotate(b.angle);
-    sx.shadowColor='rgba(0,0,0,.28)';sx.shadowBlur=8;sx.shadowOffsetX=3;sx.drawImage(img,-bw/2,-bh/2,bw,bh);sx.restore()}
-}
-requestAnimationFrame(shelfLoop);
+
 
 /* ---------- views ---------- */
 function setView(v){A.view=v;closeInspect();select(null);
   for(const k of['Ring','Stack','Shelf'])$('a'+k).classList.toggle('on',v===k.toLowerCase());
-  sc.hidden=v!=='shelf';$('arch').classList.toggle('shelf',v==='shelf');if(v==='shelf')buildShelf();else{shelfRun=false}
+  sc.hidden=true;$('arch').classList.toggle('shelf',v==='shelf');if(v==='shelf')buildShelf();else{shelfRun=false;shelfRow.hidden=true}
   if(v==='stack'){stackYaw=0;layoutStack()}}
 $('aRing').onclick=()=>setView('ring');$('aStack').onclick=()=>setView('stack');$('aShelf').onclick=()=>setView('shelf');
 function busy(m,ms){const b=$('busy');b.textContent=m;if(ms)setTimeout(()=>{if(b.textContent===m)b.textContent=''},ms)}
 
 /* ---------- mode switch ---------- */
-const GROUND={black:'#0b0b0b',paper:'#e6e6e3',pink:'#f3c9cf url(pink.jpg) center/cover',pad:'#ffffff'};
+const GROUND={black:'#0b0b0b',paper:'#e6e6e3',pink:'#ecdcdb',pad:'#ffffff'};
 function setMode(m){document.body.dataset.mode=m;$('arch').hidden=m!=='archive';
   document.body.style.background=m==='archive'?(BF.S.bgc==='color'?BF.S.gcol:GROUND[BF.S.bgc]||''):'';floor.material.opacity=BF.S.bgc==='black'?.5:.28;
   document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.m===m));

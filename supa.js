@@ -6,7 +6,7 @@
 if(window.top!==window.self){document.documentElement.style.display='none';try{window.top.location=window.self.location}catch(e){}return}  /* never inside someone else's frame */
 if(window.claude)return;
 /* a newer version online? load it, instead of running what the browser kept */
-const BUILD='ebd2a65d2a';
+const BUILD='a69b2c2211';
 fetch('version.txt',{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=v.trim();
   if(v&&v!==BUILD&&sessionStorage.getItem('bf-reload')!==v){sessionStorage.setItem('bf-reload',v);location.reload()}}).catch(()=>{});
 const URL_='https://klbkhuupwwfdnngjeiga.supabase.co',KEY='sb_publishable__aDLfhdsaedOquT5pLHZ8Q_FGn3cTug';
@@ -98,7 +98,7 @@ addEventListener('DOMContentLoaded',()=>{
 const HEX=/^#[0-9a-fA-F]{6}$/,str=(v,n)=>typeof v==='string'?v.slice(0,n):'',num=(v,lo,hi,d)=>{v=+v;return Number.isFinite(v)?Math.min(hi,Math.max(lo,v)):d};
 const pick=(v,list,d)=>list.includes(v)?v:d,hex=(v,d='')=>typeof v==='string'&&HEX.test(v)?v:d,fid=v=>typeof v==='string'&&/^[0-9a-f-]{36}\/[a-z0-9]+\.(pdf|jpg|png|webp)$/.test(v)?v:null;
 function clean(d){d=d&&typeof d==='object'?d:{};return{
-  title:str(d.title,200),credit:str(d.credit,200),desc:str(d.desc,4000),spine:str(d.spine,120),
+  title:str(d.title,200),by:str(d.by,60),credit:str(d.credit,200),desc:str(d.desc,4000),spine:str(d.spine,120),
   link:typeof d.link==='string'&&/^https:\/\/[^\s"'<>\\]+$/.test(d.link)?d.link.slice(0,500):'',
   cover:pick(d.cover,['soft','hard','round','swiss','staple'],'soft'),finish:pick(d.finish,['matte','gloss','cloth'],'matte'),
   spineDir:pick(d.spineDir,['down','up'],'down'),paper:str(d.paper,20),weight:num(d.weight,40,400,115),
