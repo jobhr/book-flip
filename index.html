@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://accounts.google.com/gsi/client 'sha256-DzAGHnxffhzkzEzgyTLRQ9Lz3jG89p/nzBwuUTjJVvw='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style https://use.typekit.net https://p.typekit.net; font-src https://fonts.gstatic.com https://use.typekit.net data:; img-src 'self' data: blob: https://klbkhuupwwfdnngjeiga.supabase.co; media-src blob:; connect-src 'self' blob: data: https://klbkhuupwwfdnngjeiga.supabase.co wss://klbkhuupwwfdnngjeiga.supabase.co https://accounts.google.com/gsi/; worker-src 'self' blob:; object-src 'none'; frame-src https://accounts.google.com/gsi/; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://accounts.google.com/gsi/client 'sha256-DzAGHnxffhzkzEzgyTLRQ9Lz3jG89p/nzBwuUTjJVvw=' 'sha256-g4mTQ320AbAwukiNOoMD0JkCRvgNd37X7d5Y4vpDFVU='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style https://use.typekit.net https://p.typekit.net; font-src https://fonts.gstatic.com https://use.typekit.net data:; img-src 'self' data: blob: https://klbkhuupwwfdnngjeiga.supabase.co; media-src blob:; connect-src 'self' blob: data: https://klbkhuupwwfdnngjeiga.supabase.co wss://klbkhuupwwfdnngjeiga.supabase.co https://accounts.google.com/gsi/; worker-src 'self' blob:; object-src 'none'; frame-src https://accounts.google.com/gsi/; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Book flip</title>
@@ -219,7 +219,7 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
   <div class="end"><button type="button" class="L" id="dCancel">Cancel</button><button type="submit" class="L k">Save</button></div>
 </form></dialog>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js" integrity="sha384-rwykjmWNwVxboyFmvK9OXN0wj9hnMHA2aAHtits54DuACyCq0M2PrSNxhRb+hvXT" crossorigin="anonymous"></script>
-<script src="supa.js?v=10c44d63"></script>
+<script src="supa.js?v=a6657886"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" integrity="sha384-CI3ELBVUz9XQO+97x6nwMDPosPR5XvsxW2ua7N1Xeygeh1IxtgqtCkGfQY9WWdHu" crossorigin="anonymous"></script>
 <script>
 {
@@ -860,6 +860,49 @@ window.BF={
 window.__book={get view(){return view},set view(v){view=v},draw,newPhoto,S,applyPaper,fit,stop(){playing=false;Q.length=0},reset(){lastKey=''}};
 }
 </script>
+<script>
+/* every dropdown opens as one pink menu with red type instead of the system menu */
+(()=>{
+let menu=null,src=null;
+const close=()=>{if(menu){menu.remove();menu=null;src&&src.focus({preventScroll:true,focusVisible:false});src=null}};
+function open(sel){
+  close();src=sel;const r=sel.getBoundingClientRect(),m=document.createElement('div');m.className='pmenu';m.setAttribute('role','listbox');
+  const add=(o,host)=>{const b=document.createElement('div');b.className='pm-o';b.setAttribute('role','option');b.textContent=o.textContent;b.dataset.v=o.value;
+    if(o.disabled)b.setAttribute('aria-disabled','true');if(o.selected)b.setAttribute('aria-selected','true');
+    b.onclick=e=>{e.stopPropagation();if(o.disabled)return;pickV(o.value)};host.append(b)};
+  for(const c of sel.children){if(c.tagName==='OPTGROUP'){const h=document.createElement('div');h.className='pm-g';h.textContent=c.label;m.append(h);for(const o of c.children)add(o,m)}else add(c,m)}
+  (sel.closest('dialog[open]')||document.body).append(m);menu=m;
+  const W=Math.max(r.width,200),H=Math.min(m.scrollHeight,innerHeight-24);
+  let top=r.bottom+4;if(top+H>innerHeight-12)top=Math.max(12,Math.min(r.top-4-H,innerHeight-12-H));
+  m.style.cssText=`left:${Math.min(Math.max(12,r.left-14),innerWidth-W-12)}px;top:${top}px;min-width:${W}px;max-height:${innerHeight-24}px`;
+  const se=m.querySelector('[aria-selected=true]');if(se)m.scrollTop=Math.max(0,se.offsetTop-m.clientHeight/2);
+}
+function pickV(v){const s_=src;close();if(!s_||s_.value===v)return;s_.value=v;s_.dispatchEvent(new Event('input',{bubbles:true}));s_.dispatchEvent(new Event('change',{bubbles:true}))}
+document.addEventListener('pointerdown',e=>{
+  const s_=e.target.closest&&e.target.closest('select');
+  if(menu&&!menu.contains(e.target)){const same=s_===src;close();if(same){e.preventDefault();return}}
+  if(s_&&!s_.disabled&&!s_.multiple&&e.button===0){e.preventDefault();s_.focus({preventScroll:true,focusVisible:false});open(s_)}
+},true);
+document.addEventListener('keydown',e=>{
+  if(!menu){if(e.target.tagName==='SELECT'&&(e.key===' '||e.key==='Enter'||(e.altKey&&e.key==='ArrowDown'))){e.preventDefault();open(e.target)}return}
+  const os=[...menu.querySelectorAll('.pm-o:not([aria-disabled])')];let i=os.findIndex(o=>o.classList.contains('hi'));if(i<0)i=os.findIndex(o=>o.getAttribute('aria-selected'));
+  if(e.key==='Escape'){e.preventDefault();e.stopPropagation();close()}
+  else if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();i=Math.max(0,Math.min(os.length-1,i+(e.key==='ArrowDown'?1:-1)));os.forEach(o=>o.classList.remove('hi'));os[i].classList.add('hi');{const o=os[i];if(o.offsetTop<menu.scrollTop)menu.scrollTop=o.offsetTop;else if(o.offsetTop+o.offsetHeight>menu.scrollTop+menu.clientHeight)menu.scrollTop=o.offsetTop+o.offsetHeight-menu.clientHeight}}
+  else if(e.key==='Enter'||e.key===' '){e.preventDefault();if(os[i])pickV(os[i].dataset.v)}
+  else if(e.key==='Tab')close();
+},true);
+addEventListener('resize',close);document.addEventListener('scroll',e=>{if(menu&&!menu.contains(e.target))close()},true);
+})();
+</script>
+<style>
+.pmenu{position:fixed;z-index:2147483000;background:#f6bfd4;color:#e0281e;border-radius:12px;padding:6px;overflow:auto;font:500 17px/1.2 var(--ff,system-ui);letter-spacing:.01em;box-shadow:0 12px 40px rgba(0,0,0,.35);-webkit-user-select:none;user-select:none}
+.pmenu .pm-o{padding:8px 14px;border-radius:8px;cursor:pointer;white-space:nowrap}
+.pmenu .pm-o:hover,.pmenu .pm-o.hi{background:#efa6c3}
+.pmenu .pm-o[aria-selected=true]{background:#e0281e;color:#f6bfd4}
+.pmenu .pm-o[aria-disabled]{opacity:.45;cursor:default}
+.pmenu .pm-g{padding:12px 14px 4px;font-size:13px;color:#e0281e;opacity:.7}
+</style>
+
 <script src="archive.js?v=3c3adaef"></script>
 </body>
 </html>
