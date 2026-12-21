@@ -234,7 +234,7 @@ function showInfo(r){
   $('aMeta').textContent=bits.join('  ·  ');
   $('aDesc').textContent=r.desc||'';$('aDesc').hidden=!r.desc;
   const L=$('aLinks');L.replaceChildren();if(r.link&&/^https:\/\//.test(r.link)){const a=document.createElement('a');a.href=r.link;a.target='_blank';a.rel='noopener';a.textContent=r.linkText||r.link.replace(/^https:\/\//,'');L.append(a)}
-  $('aEdit').hidden=$('aDel').hidden=!(A.assets&&!r._sample);$('aDel').textContent='Remove';$('aDel').dataset.armed='';
+  $('aEdit').hidden=$('aDel').hidden=!(A.assets&&!r._sample&&r.owner&&r.owner===window.__me);$('aDel').textContent='Remove';$('aDel').dataset.armed='';
 }
 function current(){return A.inspect?A.inspect.rec:A.sel!=null?A.books[A.sel]:null}
 function select(i){A.sel=i;showInfo(i==null?null:A.books[i]);markList()}
@@ -345,7 +345,7 @@ document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>setMode(b.dat
 document.body.dataset.mode='flip';
 
 /* ---------- samples, shown only while nothing is saved ---------- */
-function samples(){
+function samples(){return [];
   const S_=[['Field Notes','#d8452b',148,210,64,'offset',115,'soft','matte','Studio'],['Concrete Poems','#2b2b2b',170,240,120,'matte',115,'hard','cloth','Edition'],
     ['Pink','#f0a6b8',125,190,40,'recycled',115,'staple','matte','Zine'],['Hardbrücke','#3a5bd9',200,265,180,'silk',135,'swiss','matte','Atlas'],
     ['Paper Rooms','#e8e1cf',150,150,48,'cream',115,'soft','matte','Catalogue'],['Index','#11643f',140,220,260,'offset',80,'hard','cloth','Reader'],
@@ -363,7 +363,7 @@ function samples(){
 
 /* ---------- storage ---------- */
 function setBooks(list,isSample){
-  A.books=list;A.sample=isSample;$('asample').hidden=!isSample;
+  A.books=list;A.sample=isSample;$('asample').hidden=list.length>0;$('asample').textContent='No books yet. Open a PDF in Flip and add it to the archive.';
   for(const r of list)if(r.coverId&&!r._coverImg){const im=new Image();im.onload=()=>{if(r.finish==='cloth'&&isHard(r)){for(const k of[...texCache.keys()])if(k.startsWith(r.id+':cf'))texCache.delete(k);relayout()}};im.src=__blob(r.coverId);r._coverImg=im}
   layoutRing();if(A.view==='stack')layoutStack();renderList();if(A.view==='shelf')buildShelf();select(null);
 }
