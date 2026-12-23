@@ -378,9 +378,38 @@ async function startArchive(){
 /* the Add button also lives in Flip, so check storage early */
 (async()=>{try{A.db=await window.claude?.use?.('db');A.assets=await window.claude?.use?.('assets')}catch(e){}$('add').hidden=!(A.db&&A.assets)})();
 
+/* ---------- big PDFs: the archive keeps what the book shows ----------
+   Every page is drawn once at up to 2400 px on the long side (about 300 dpi for A4) and stored as a JPEG
+   inside a new, plain PDF with the same page sizes. A 100 MB+ export from InDesign usually shrinks to a
+   tenth of that. The original stays on the user's computer; if the copy is not smaller, the original is kept. */
+const COMPACT_FROM=20*1024*1024,LONG=2400;window.compactPdf=(...a)=>compactPdf(...a);
+async function compactPdf(file){
+  const lib=await loadPdfJs(),doc=await lib.getDocument({data:new Uint8Array(await file.arrayBuffer()),isEvalSupported:false,disableFontFace:true}).promise;
+  const N=doc.numPages,enc=new TextEncoder(),chunks=[],offs=[];let len=0;
+  const push=b=>{if(typeof b==='string')b=enc.encode(b);chunks.push(b);len+=b.length};
+  push(new Uint8Array([0x25,0x50,0x44,0x46,0x2d,0x31,0x2e,0x34,0x0a,0x25,0xe2,0xe3,0xcf,0xd3,0x0a]));
+  offs[1]=len;push('1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n');
+  offs[2]=len;push(`2 0 obj\n<< /Type /Pages /Kids [${[...Array(N)].map((_,i)=>`${3+3*i} 0 R`).join(' ')}] /Count ${N} >>\nendobj\n`);
+  const cv=document.createElement('canvas'),cx=cv.getContext('2d');
+  for(let i=1;i<=N;i++){busy(`Preparing for the archive, page ${i} of ${N}`);
+    const pg=await doc.getPage(i),v1=pg.getViewport({scale:1}),sc=Math.min(LONG/Math.max(v1.width,v1.height),300/72),vp=pg.getViewport({scale:sc});
+    cv.width=Math.max(1,Math.round(vp.width));cv.height=Math.max(1,Math.round(vp.height));cx.fillStyle='#fff';cx.fillRect(0,0,cv.width,cv.height);
+    await pg.render({canvasContext:cx,viewport:vp}).promise;
+    const jpg=new Uint8Array(await (await new Promise(r=>cv.toBlob(r,'image/jpeg',.86))).arrayBuffer());
+    const p=3+3*(i-1),c=p+1,im=p+2,W=v1.width.toFixed(2),H=v1.height.toFixed(2),cs=`q ${W} 0 0 ${H} 0 0 cm /Im0 Do Q`;
+    offs[p]=len;push(`${p} 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${W} ${H}] /Resources << /XObject << /Im0 ${im} 0 R >> >> /Contents ${c} 0 R >>\nendobj\n`);
+    offs[c]=len;push(`${c} 0 obj\n<< /Length ${cs.length} >>\nstream\n${cs}\nendstream\nendobj\n`);
+    offs[im]=len;push(`${im} 0 obj\n<< /Type /XObject /Subtype /Image /Width ${cv.width} /Height ${cv.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpg.length} >>\nstream\n`);
+    push(jpg);push('\nendstream\nendobj\n');pg.cleanup()}
+  const n=2+3*N,xref=len;let x=`xref\n0 ${n+1}\n0000000000 65535 f \n`;for(let k=1;k<=n;k++)x+=String(offs[k]).padStart(10,'0')+' 00000 n \n';
+  push(x+`trailer\n<< /Size ${n+1} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF\n`);
+  cv.width=cv.height=1;await doc.destroy();
+  return new File(chunks,file.name||'book.pdf',{type:'application/pdf'});
+}
 /* ---------- PDFs over the 32 MB file limit are stored in parts ---------- */
 const PART=30*1024*1024;
 async function uploadPdf(file){
+  if(file.size>COMPACT_FROM){try{const small=await compactPdf(file);if(small.size<file.size)file=small}catch(e){console.warn('keeping the original PDF',e)}}
   if(file.size<=PART)return[(await A.assets.upload(file,{type:'application/pdf'})).id];
   const ids=[],count=Math.ceil(file.size/PART);let pos=0,i=0;
   while(pos<file.size){let end=Math.min(file.size,pos+PART);
